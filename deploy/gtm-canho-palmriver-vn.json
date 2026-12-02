@@ -1,6 +1,6 @@
 {
   "exportFormatVersion": 2,
-  "exportTime": "2026-12-03 05:48:18",
+  "exportTime": "2026-12-03 06:11:42",
   "containerVersion": {
     "path": "accounts/0/containers/0/versions/0",
     "accountId": "0",
@@ -1607,10 +1607,10 @@
           {
             "type": "TEMPLATE",
             "key": "value",
-            "value": "G-XXXXXXXXXX"
+            "value": "G-0ESR0ZGDPK"
           }
         ],
-        "notes": "THAY bằng Measurement ID của GA4 property mới (Admin → Data streams → canho-palmriver.vn)."
+        "notes": "GA4 property PALM RIVER (tài khoản REVER), stream Palm River (.vn)."
       },
       {
         "accountId": "0",

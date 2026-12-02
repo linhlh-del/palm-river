@@ -2,18 +2,26 @@
 
 Cập nhật 03/12/2026. Chỉ đo **canho-palmriver.vn**. Site phụ `canho-palmriver.com.vn` tạm tắt (301 về `.vn`, xem `palm-river-no-rever/deploy/nginx-tam-tat.conf`).
 
-File import: `deploy/gtm-canho-palmriver-vn.json` (17 tag, 12 trigger, 21 biến).
+File import: `deploy/gtm-canho-palmriver-vn.json` (17 tag, 12 trigger, 21 biến), đã điền sẵn G-0ESR0ZGDPK.
 
-## Thứ tự làm
+## Trạng thái (03/12/2026)
 
-1. **Tạo GA4 property mới** → Admin → Create property → Web stream `https://canho-palmriver.vn` → ghi lại **Measurement ID** (`G-…`).
-2. **Tạo GTM container mới** (Web) → ghi lại **GTM ID** (`GTM-…`).
-3. **Import**: GTM → Admin → Import Container → chọn `gtm-canho-palmriver-vn.json` → Default Workspace → **Overwrite** (container mới, trống).
-4. Trong GTM mở biến **CONST - GA4 Measurement ID** → thay `G-XXXXXXXXXX` bằng ID ở bước 1.
-5. Đổi GTM ID trong site: `index.html` (2 chỗ `GTM-PC4QZXDN`) hoặc nhập `gtmId` trong CMS → build + deploy.
-6. GTM **Preview** trên `https://canho-palmriver.vn` + GA4 **DebugView**: kiểm tra từng sự kiện ở bảng dưới, gửi 1 form tên "TEST REVER" rồi xoá lead test.
-7. **Submit / Publish** container.
-8. Tắt `.com.vn` bằng `nginx-tam-tat.conf`. Trong Search Console của `.com.vn`: Settings → Change of address → chọn `canho-palmriver.vn`.
+- GA4: tài khoản **REVER** → property **PALM RIVER** → stream "Palm River (.vn)", Measurement ID **G-0ESR0ZGDPK**.
+- GTM: tài khoản **ldp-rever** → container **canho-palmriver.vn** = **GTM-56ZJ56CW**. Đã import file này vào Default Workspace, **chưa Publish**.
+- `index.html` đã đổi sang GTM-56ZJ56CW (bỏ GTM-PC4QZXDN cũ).
+- GA4 đã có: 12 custom dimension, custom metric `metric_value`, data retention 14 tháng.
+
+## Việc còn lại
+
+1. Build + deploy code (site sẽ tải GTM-56ZJ56CW).
+2. GTM **Preview** trên `https://canho-palmriver.vn` + GA4 **DebugView**: bấm Gọi, Zalo, Bảng giá, menu, gửi 1 form "TEST REVER" rồi xoá lead test.
+3. **Publish** container.
+4. GA4 → Data streams → Palm River (.vn) → Enhanced measurement: TẮT "Page changes based on browser history events" và TẮT "Scrolls" (làm cùng lúc deploy, tắt sớm sẽ mất số liệu của bản code cũ).
+5. GA4 → Events: khi `generate_lead`, `click_call`, `click_zalo` đã xuất hiện trong tab Recent events → bấm dấu sao để đánh dấu Key event.
+6. Data filters: "Internal Traffic" đang ở Testing. Kiểm tra trong DebugView/Realtime rồi chuyển Active (dữ liệu bị lọc khi Active là mất hẳn).
+7. Trang Monrei Sài Gòn đang gửi nhầm vào G-0ESR0ZGDPK: gỡ mã này khỏi site Monrei.
+8. Nếu CMS (Supabase) có cấu hình head `gtmId`/`ga4Id`/`googleAdsId`, build sẽ ghi đè/gắn thêm tag: để trống các ô đó.
+9. Tắt `.com.vn` bằng `palm-river-no-rever/deploy/nginx-tam-tat.conf`, khai báo Change of address trong Search Console.
 
 Mọi trigger trong container đều có điều kiện `Page Hostname` khớp `^(www\.)?canho-palmriver\.vn$`, nên localhost hay domain khác không gửi dữ liệu.
 
