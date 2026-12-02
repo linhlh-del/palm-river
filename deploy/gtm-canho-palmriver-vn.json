@@ -1,6 +1,6 @@
 {
   "exportFormatVersion": 2,
-  "exportTime": "2026-12-02 12:00:00",
+  "exportTime": "2026-12-03 05:48:18",
   "containerVersion": {
     "path": "accounts/0/containers/0/versions/0",
     "accountId": "0",
@@ -10,8 +10,8 @@
       "path": "accounts/0/containers/0",
       "accountId": "0",
       "containerId": "0",
-      "name": "Palm River",
-      "publicId": "GTM-PC4QZXDN",
+      "name": "canho-palmriver.vn",
+      "publicId": "GTM-XXXXXXX",
       "usageContext": [
         "WEB"
       ]
@@ -21,18 +21,33 @@
         "accountId": "0",
         "containerId": "0",
         "tagId": "1",
-        "name": "Google tag - GA4 G-0ESR0ZGDPK",
+        "name": "Google tag - GA4",
         "type": "googtag",
         "parameter": [
           {
             "type": "TEMPLATE",
             "key": "tagId",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
             "key": "configSettingsTable",
             "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "send_page_view"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "false"
+                  }
+                ]
+              },
               {
                 "type": "MAP",
                 "map": [
@@ -52,67 +67,95 @@
           }
         ],
         "firingTriggerId": [
-          "2147479573"
+          "100"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
-        "notes": "GA4 duy nhất cho cả 2 domain. page_view khi đổi route: bật 'Page changes based on browser history events' trong Enhanced measurement của GA4. TẮT Scroll trong Enhanced measurement (đã có tag scroll 25/50/75/90)."
+        "notes": "send_page_view=false: page_view do tag 'GA4 event - page_view' gửi theo virtual_page_view từ code. Trong GA4 → Enhanced measurement: TẮT 'Page changes based on browser history events' và TẮT 'Scrolls'."
       },
       {
         "accountId": "0",
         "containerId": "0",
         "tagId": "2",
-        "name": "Google tag - Google Ads AW-18452592122",
-        "type": "googtag",
+        "name": "GA4 event - page_view",
+        "type": "gaawe",
         "parameter": [
           {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
             "type": "TEMPLATE",
-            "key": "tagId",
-            "value": "AW-18452592122"
+            "key": "eventName",
+            "value": "page_view"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "{{CONST - GA4 Measurement ID}}"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "page_location"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_location}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "page_title"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_title}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "firingTriggerId": [
-          "2147479573"
+          "101"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
-        "notes": "Remarketing. Các tài khoản Ads khác (18452594312, 18452714254, 18452588009, 18110702521) chỉ thêm lại sau khi chốt chủ sở hữu (review A6)."
+        "notes": "Bắn mỗi lần vào trang và mỗi lần đổi route SPA (/, /tin-tuc, /tin-tuc/:slug, /thank-you)."
       },
       {
         "accountId": "0",
         "containerId": "0",
         "tagId": "3",
-        "name": "Conversion Linker",
-        "type": "gclidw",
-        "parameter": [
-          {
-            "type": "BOOLEAN",
-            "key": "enableCrossDomain",
-            "value": "true"
-          },
-          {
-            "type": "TEMPLATE",
-            "key": "linkerDomains",
-            "value": "canho-palmriver.vn,canho-palmriver.com.vn"
-          },
-          {
-            "type": "BOOLEAN",
-            "key": "enableUrlPassthrough",
-            "value": "false"
-          },
-          {
-            "type": "BOOLEAN",
-            "key": "enableCookieOverrides",
-            "value": "false"
-          }
-        ],
-        "firingTriggerId": [
-          "2147479553"
-        ],
-        "tagFiringOption": "ONCE_PER_EVENT"
-      },
-      {
-        "accountId": "0",
-        "containerId": "0",
-        "tagId": "4",
         "name": "GA4 event - generate_lead",
         "type": "gaawe",
         "parameter": [
@@ -129,7 +172,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -194,19 +237,56 @@
                     "value": "{{DLV - transaction_id}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "LIST",
+            "key": "userProperties",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "name",
+                    "value": "has_lead"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "value",
+                    "value": "yes"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "101"
+          "102"
         ],
-        "tagFiringOption": "ONCE_PER_EVENT"
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "notes": "Chỉ bắn khi webhook nhận lead thành công. Đánh dấu Key event trong GA4."
       },
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "5",
+        "tagId": "4",
         "name": "GA4 event - click_call",
         "type": "gaawe",
         "parameter": [
@@ -223,7 +303,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -243,19 +323,34 @@
                     "value": "{{DLV - cta_location}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "102"
+          "103"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       },
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "6",
+        "tagId": "5",
         "name": "GA4 event - click_zalo",
         "type": "gaawe",
         "parameter": [
@@ -272,7 +367,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -292,14 +387,139 @@
                     "value": "{{DLV - cta_location}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "103"
+          "104"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "6",
+        "name": "GA4 event - click_cta",
+        "type": "gaawe",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "click_cta"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "{{CONST - GA4 Measurement ID}}"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "cta_location"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - cta_location}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "cta_text"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - cta_text}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "link_url"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - link_url}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "outbound"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - outbound}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "firingTriggerId": [
+          "105"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "notes": "Mọi nút / link không phải gọi, Zalo, submit: menu, Bảng giá, Đăng ký, tin tức, link ngoài."
       },
       {
         "accountId": "0",
@@ -321,7 +541,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -341,12 +561,27 @@
                     "value": "{{DLV - section_id}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "104"
+          "106"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       },
@@ -370,7 +605,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -405,12 +640,27 @@
                     "value": "{{DLV - cta_location}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "105"
+          "107"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       },
@@ -434,7 +684,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -454,12 +704,27 @@
                     "value": "{{DLV - form_type}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "106"
+          "108"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       },
@@ -483,7 +748,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -548,12 +813,27 @@
                     "value": "{{DLV - metric_id}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "107"
+          "109"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       },
@@ -577,7 +857,7 @@
           {
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
-            "value": "G-0ESR0ZGDPK"
+            "value": "{{CONST - GA4 Measurement ID}}"
           },
           {
             "type": "LIST",
@@ -597,12 +877,27 @@
                     "value": "{{Scroll Depth Threshold}}"
                   }
                 ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "content_group"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RT - content_group}}"
+                  }
+                ]
               }
             ]
           }
         ],
         "firingTriggerId": [
-          "108"
+          "120"
         ],
         "tagFiringOption": "ONCE_PER_EVENT"
       },
@@ -610,6 +905,53 @@
         "accountId": "0",
         "containerId": "0",
         "tagId": "12",
+        "name": "Google tag - Google Ads",
+        "type": "googtag",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "tagId",
+            "value": "{{CONST - Google Ads ID}}"
+          }
+        ],
+        "firingTriggerId": [
+          "100"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "notes": "Remarketing cho tài khoản Ads đang chạy."
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "13",
+        "name": "Conversion Linker",
+        "type": "gclidw",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "enableCrossDomain",
+            "value": "false"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "enableUrlPassthrough",
+            "value": "false"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "enableCookieOverrides",
+            "value": "false"
+          }
+        ],
+        "firingTriggerId": [
+          "99"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT"
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "tagId": "14",
         "name": "Google Ads - Lead form (conversion chính)",
         "type": "awct",
         "parameter": [
@@ -655,15 +997,15 @@
           }
         ],
         "firingTriggerId": [
-          "101"
+          "102"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
-        "notes": "Thay cho conversion cũ bắn ở /thank-you. orderId = transaction_id để loại trùng. Bật Enhanced Conversions: Include user-provided data → Manual → Phone = {{DLV - user_data.phone_number}} (E.164)."
+        "notes": "orderId = transaction_id để loại trùng. Bật Enhanced Conversions: Include user-provided data → Manual → Phone = {{DLV - user_data.phone_number}} (E.164)."
       },
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "13",
+        "tagId": "15",
         "name": "Google Ads - Click gọi (phụ)",
         "type": "awct",
         "parameter": [
@@ -704,7 +1046,7 @@
           }
         ],
         "firingTriggerId": [
-          "102"
+          "103"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "paused": true,
@@ -713,7 +1055,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "14",
+        "tagId": "16",
         "name": "Google Ads - Click Zalo (phụ)",
         "type": "awct",
         "parameter": [
@@ -754,7 +1096,7 @@
           }
         ],
         "firingTriggerId": [
-          "103"
+          "104"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "paused": true,
@@ -763,14 +1105,14 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "tagId": "15",
-        "name": "Clarity (theo domain)",
+        "tagId": "17",
+        "name": "Microsoft Clarity",
         "type": "html",
         "parameter": [
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script type=\"text/javascript\">\n  (function (c, l, a, r, i, t, y) {\n    if (!i || c[a]) return;\n    c[a] = function () { (c[a].q = c[a].q || []).push(arguments); };\n    t = l.createElement(r); t.async = 1; t.src = \"https://www.clarity.ms/tag/\" + i;\n    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);\n  })(window, document, \"clarity\", \"script\", \"{{LT - Clarity ID}}\");\n</script>"
+            "value": "<script type=\"text/javascript\">\n  (function (c, l, a, r, i, t, y) {\n    if (!i || c[a]) return;\n    c[a] = function () { (c[a].q = c[a].q || []).push(arguments); };\n    t = l.createElement(r); t.async = 1; t.src = \"https://www.clarity.ms/tag/\" + i;\n    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);\n  })(window, document, \"clarity\", \"script\", \"{{CONST - Clarity ID}}\");\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -779,19 +1121,124 @@
           }
         ],
         "firingTriggerId": [
-          "2147479553"
+          "99"
         ],
-        "tagFiringOption": "ONCE_PER_EVENT",
-        "notes": "Trang chính ytft1y7ooe, trang phụ ytfub45jt0. XOÁ tag Clarity cũ trong container sau khi import để không tải 2 lần."
+        "tagFiringOption": "ONCE_PER_EVENT"
       }
     ],
     "trigger": [
       {
         "accountId": "0",
         "containerId": "0",
+        "triggerId": "100",
+        "name": "Init - canho-palmriver.vn",
+        "type": "INIT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "99",
+        "name": "All Pages - canho-palmriver.vn",
+        "type": "PAGEVIEW",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
         "triggerId": "101",
+        "name": "CE - virtual_page_view",
+        "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
+        "customEventFilter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "virtual_page_view"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "102",
         "name": "CE - generate_lead",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -813,9 +1260,26 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "102",
+        "triggerId": "103",
         "name": "CE - click_call",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -837,9 +1301,26 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "103",
+        "triggerId": "104",
         "name": "CE - click_zalo",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -861,9 +1342,67 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "104",
+        "triggerId": "105",
+        "name": "CE - click_cta",
+        "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
+        "customEventFilter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "click_cta"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "106",
         "name": "CE - section_view",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -885,9 +1424,26 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "105",
+        "triggerId": "107",
         "name": "CE - popup_open",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -909,9 +1465,26 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "106",
+        "triggerId": "108",
         "name": "CE - form_start",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -933,9 +1506,26 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "107",
+        "triggerId": "109",
         "name": "CE - web_vitals",
         "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "customEventFilter": [
           {
             "type": "EQUALS",
@@ -957,9 +1547,26 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "triggerId": "108",
+        "triggerId": "120",
         "name": "Scroll Depth 25/50/75/90",
         "type": "SCROLL_DEPTH",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(www\\.)?canho-palmriver\\.vn$"
+              }
+            ]
+          }
+        ],
         "parameter": [
           {
             "type": "TEMPLATE",
@@ -994,6 +1601,49 @@
         "accountId": "0",
         "containerId": "0",
         "variableId": "201",
+        "name": "CONST - GA4 Measurement ID",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "G-XXXXXXXXXX"
+          }
+        ],
+        "notes": "THAY bằng Measurement ID của GA4 property mới (Admin → Data streams → canho-palmriver.vn)."
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "202",
+        "name": "CONST - Google Ads ID",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "AW-18452592122"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "203",
+        "name": "CONST - Clarity ID",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "ytft1y7ooe"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "204",
         "name": "DLV - form_type",
         "type": "v",
         "parameter": [
@@ -1017,7 +1667,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "202",
+        "variableId": "205",
         "name": "DLV - cta_location",
         "type": "v",
         "parameter": [
@@ -1041,7 +1691,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "203",
+        "variableId": "206",
         "name": "DLV - section_id",
         "type": "v",
         "parameter": [
@@ -1065,7 +1715,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "204",
+        "variableId": "207",
         "name": "DLV - apartment_type",
         "type": "v",
         "parameter": [
@@ -1089,7 +1739,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "205",
+        "variableId": "208",
         "name": "DLV - lead_source",
         "type": "v",
         "parameter": [
@@ -1113,7 +1763,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "206",
+        "variableId": "209",
         "name": "DLV - transaction_id",
         "type": "v",
         "parameter": [
@@ -1137,7 +1787,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "207",
+        "variableId": "210",
         "name": "DLV - traffic_type",
         "type": "v",
         "parameter": [
@@ -1161,7 +1811,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "208",
+        "variableId": "211",
         "name": "DLV - metric_name",
         "type": "v",
         "parameter": [
@@ -1185,7 +1835,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "209",
+        "variableId": "212",
         "name": "DLV - metric_value",
         "type": "v",
         "parameter": [
@@ -1209,7 +1859,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "210",
+        "variableId": "213",
         "name": "DLV - metric_rating",
         "type": "v",
         "parameter": [
@@ -1233,7 +1883,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "211",
+        "variableId": "214",
         "name": "DLV - metric_id",
         "type": "v",
         "parameter": [
@@ -1257,7 +1907,7 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "212",
+        "variableId": "215",
         "name": "DLV - user_data.phone_number",
         "type": "v",
         "parameter": [
@@ -1281,10 +1931,15 @@
       {
         "accountId": "0",
         "containerId": "0",
-        "variableId": "213",
-        "name": "LT - Clarity ID",
-        "type": "smm",
+        "variableId": "216",
+        "name": "DLV - page_location",
+        "type": "v",
         "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
           {
             "type": "BOOLEAN",
             "key": "setDefaultValue",
@@ -1292,8 +1947,143 @@
           },
           {
             "type": "TEMPLATE",
+            "key": "name",
+            "value": "page_location"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "217",
+        "name": "DLV - page_title",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "page_title"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "218",
+        "name": "DLV - cta_text",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "cta_text"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "219",
+        "name": "DLV - link_url",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "link_url"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "220",
+        "name": "DLV - outbound",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "outbound"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "221",
+        "name": "RT - content_group",
+        "type": "remm",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "true"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "defaultValue",
+            "value": "Khác"
+          },
+          {
+            "type": "TEMPLATE",
             "key": "input",
-            "value": "{{Page Hostname}}"
+            "value": "{{Page Path}}"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "fullMatch",
+            "value": "true"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "replaceAfterMatch",
+            "value": "false"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "ignoreCase",
+            "value": "true"
           },
           {
             "type": "LIST",
@@ -1305,12 +2095,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "key",
-                    "value": "canho-palmriver.vn"
+                    "value": "^/$"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "value",
-                    "value": "ytft1y7ooe"
+                    "value": "Trang chủ"
                   }
                 ]
               },
@@ -1320,12 +2110,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "key",
-                    "value": "www.canho-palmriver.vn"
+                    "value": "^/tin-tuc/?$"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "value",
-                    "value": "ytft1y7ooe"
+                    "value": "Tin tức - danh sách"
                   }
                 ]
               },
@@ -1335,12 +2125,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "key",
-                    "value": "canho-palmriver.com.vn"
+                    "value": "^/tin-tuc/.+"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "value",
-                    "value": "ytfub45jt0"
+                    "value": "Tin tức - bài viết"
                   }
                 ]
               },
@@ -1350,18 +2140,19 @@
                   {
                     "type": "TEMPLATE",
                     "key": "key",
-                    "value": "www.canho-palmriver.com.vn"
+                    "value": "^/thank-you/?$"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "value",
-                    "value": "ytfub45jt0"
+                    "value": "Cảm ơn"
                   }
                 ]
               }
             ]
           }
-        ]
+        ],
+        "notes": "Đổi tên nhóm ở đây, không cần sửa code. URL lạ (trang 404) → 'Khác'."
       }
     ],
     "builtInVariable": [

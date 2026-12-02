@@ -6,11 +6,13 @@
 //   section_view  section hiển thị ≥ 40% trong ≥ 1 giây (mỗi section 1 lần / trang)
 //   click_call    bấm a[href^="tel:"]           { cta_location }
 //   click_zalo    bấm link zalo.me              { cta_location }
+//   click_cta     bấm nút / link khác (trừ submit) { cta_location, cta_text, link_url, outbound }
 //   popup_open    mở popup Bảng giá / Nhận báo giá { form_type, cta_location }
 //   form_start    lần đầu focus vào ô của form  { form_type }
 //   generate_lead chỉ khi webhook trả success   (xem pushGenerateLead)
 //   web_vitals    LCP / INP / CLS người dùng thật (C7)
-// page_view do Google tag trong GTM tự bắn (trigger History Change), scroll do trigger Scroll Depth.
+//   virtual_page_view  mỗi lần vào trang / đổi route (useRouteTracking) → GTM gửi GA4 page_view
+// scroll do trigger Scroll Depth trong GTM.
 
 const SECTION_IDS = ["tong-quan", "map", "mat-bang-tong-the", "tien-ich", "tin-tuc", "lien-he"];
 const SECTION_DWELL_MS = 1000;
@@ -86,6 +88,31 @@ function onClick(ev) {
     const href = el.getAttribute("href") || "";
     if (/^tel:/i.test(href)) pushEvent("click_call", { cta_location: lastCtaLocation });
     else if (/zalo\.me/i.test(href)) pushEvent("click_zalo", { cta_location: lastCtaLocation });
+    else if (!(el.type === "submit" && el.form)) {
+      // Các nút / link còn lại: menu, Bảng giá, Đăng ký, xem tin tức, link ngoài…
+      // (nút submit form không tính — đã có form_start / generate_lead)
+      const text = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("title") || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 100);
+      let linkUrl = "";
+      let outbound = false;
+      if (href && !href.startsWith("#") && !/^javascript:/i.test(href)) {
+        try {
+          const url = new URL(href, window.location.href);
+          linkUrl = url.href.split("?")[0];
+          outbound = url.hostname !== window.location.hostname;
+        } catch {
+          /* noop */
+        }
+      }
+      pushEvent("click_cta", {
+        cta_location: lastCtaLocation,
+        cta_text: text || "(không có chữ)",
+        link_url: linkUrl,
+        outbound: outbound ? "yes" : "no",
+      });
+    }
   } catch {
     /* noop */
   }
