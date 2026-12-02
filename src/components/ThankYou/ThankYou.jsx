@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./ThankYou.module.css";
 import logo from "../../assets/images/logo.png";
@@ -6,14 +5,8 @@ import logo from "../../assets/images/logo.png";
 export default function ThankYou() {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (typeof window.gtag !== "function") return;
-
-    window.gtag("event", "conversion", {
-      // send_to: "AW-18110702521/-Ew3CIv2suYcELnH7btD",
-      send_to: "AW-18452592122/gLvNCK6mlIIdEPrr8N5E",
-    });
-  }, []);
+  // KHÔNG bắn conversion ở đây nữa (review A4): tải lại / back-forward / mở thẳng URL
+  // đều bị đếm trùng. Conversion bắn từ GTM khi có sự kiện generate_lead (leadService).
 
   const handleBackHome = () => {
     navigate("/");
@@ -23,7 +16,7 @@ export default function ThankYou() {
     <div className={styles.pageWrapper}>
       <div className={styles.container}>
         {/* Logo */}
-        <img src={logo} alt="Cosmo Central" className={styles.logo} />
+        <img src={logo} alt="Palm River" className={styles.logo} />
 
         {/* Success Icon */}
         <div className={styles.successIcon}>

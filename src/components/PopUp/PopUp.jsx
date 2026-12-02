@@ -190,7 +190,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
               ))}
             </ul>
 
-            <form className={styles.form} onSubmit={handleSubmit}>
+            <form className={styles.form} onSubmit={handleSubmit} data-form-type="popup">
               <div className={styles.inputRow}>
                 <input
                   type="text"

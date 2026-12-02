@@ -6,7 +6,7 @@ import { PALM_RIVER_BUILDINGS } from "./PalmRiverBuildingsData.js";
 import MatBangTang from "../MatBang/MatBangTang";
 import PopUp from "../PopUp/PopUp"; // ⚠️ sửa lại path nếu khác trong project của bạn
 // import mapImage from "../../assets/images/amen-map-4.jpg";
-import mapImage from "../../assets/images/map.png";
+import mapImage from "../../assets/images/map.webp";
 import chevronDown from "../../assets/images/chevron-down.png";
 import { useTienIchMap, ROOFTOPS, getPolygonBBox } from "./useTienIchMap.js";
 import "./TienIch.css";
@@ -377,6 +377,8 @@ export default function TienIch() {
             src={cmsImage('amenities.map', mapImage)}
             className="img-fluid"
             alt="Sơ đồ tiện ích Palm City"
+            loading="lazy"
+            decoding="async"
             draggable={false}
           />
 

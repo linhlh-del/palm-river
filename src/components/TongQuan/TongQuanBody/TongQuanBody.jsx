@@ -51,10 +51,11 @@ const TongQuanBody = () => {
     <section id="tongquan" className="section section-tongquan">
       <div className="container content-container">
         <div className="text-content">
-          <p className="tagline">{cmsText('overview.kicker', COPY['overview.kicker'])}</p>
-          <h1 className="section-title">
+          {/* H1 chứa từ khoá chính (review S6); slogan chuyển thành tagline, giữ nguyên giao diện */}
+          <h1 className="tagline">Palm River – Căn hộ ven sông Palm City, TP. Thủ Đức</h1>
+          <p className="section-title">
             {cmsText('overview.title', COPY['overview.title'])}
-          </h1>
+          </p>
 
           <p className="description">
             {cmsText('overview.description1', COPY['overview.description1'])}
@@ -72,8 +73,12 @@ const TongQuanBody = () => {
         <div className="image-content">
           <img
             src={cmsImage('overview.image', imgbanner)}
-            alt="Palm River Tổng Quan"
+            alt="Phối cảnh tổng quan dự án Palm River, Palm City"
             className="content-img"
+            loading="lazy"
+            decoding="async"
+            width="1600"
+            height="990"
           />
 
           <div className="overview-stats-box">

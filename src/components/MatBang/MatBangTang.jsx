@@ -484,7 +484,7 @@ export default function MatBangTang({
           width={imageWidth}
           height={imageHeight}
           decoding="async"
-          fetchPriority="high"
+          loading="lazy"
           draggable={false}
           style={imgStyle}
         />

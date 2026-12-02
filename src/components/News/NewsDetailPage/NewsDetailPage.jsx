@@ -13,6 +13,62 @@ import "./NewsDetailPage.css";
 import Header from "../../Header/Header.jsx";
 import GetInfor from "../../Getinfor/GetInfor.jsx";
 
+/* SEO bài viết (review S10): JSON-LD Article + BreadcrumbList, title/description/canonical theo bài.
+   Nội dung JSON được escape "<" để không thể đóng thẻ <script>. */
+function ArticleSeo({ article, imageSrc }) {
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const url = `${origin}/tin-tuc/${article.id}`;
+  const image = imageSrc ? new URL(imageSrc, origin || "https://canho-palmriver.vn").href : undefined;
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    const desc = document.querySelector('meta[name="description"]');
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const prevDesc = desc?.getAttribute("content");
+    const prevCanonical = canonical?.getAttribute("href");
+    document.title = `${article.title} | Palm River`;
+    if (desc && article.excerpt) desc.setAttribute("content", article.excerpt);
+    if (canonical) canonical.setAttribute("href", url);
+    return () => {
+      document.title = prevTitle;
+      if (desc && prevDesc != null) desc.setAttribute("content", prevDesc);
+      if (canonical && prevCanonical != null) canonical.setAttribute("href", prevCanonical);
+    };
+  }, [article.title, article.excerpt, url]);
+
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: article.title,
+        description: article.excerpt || undefined,
+        image: image ? [image] : undefined,
+        datePublished: article.published_at || undefined,
+        dateModified: article.updated_at || article.published_at || undefined,
+        mainEntityOfPage: url,
+        inLanguage: "vi",
+        author: { "@type": "Organization", name: "Palm River - Palm City" },
+        publisher: { "@type": "Organization", name: "Palm River - Palm City", url: `${origin}/` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Tin tức", item: `${origin}/tin-tuc` },
+          { "@type": "ListItem", position: 3, name: article.title, item: url },
+        ],
+      },
+    ],
+  };
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  );
+}
+
 /* ---------------------------------------------------------------------------
  * Icon set
  * ------------------------------------------------------------------------ */
@@ -272,6 +328,7 @@ export default function NewsDetailPage({ onOpenModal }) {
 
   return (
     <>
+      <ArticleSeo article={article} imageSrc={heroImage.src} />
       <Header variant="full" onOpenModal={onOpenModal} />
 
       <div className="ndp">

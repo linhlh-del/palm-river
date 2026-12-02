@@ -28,6 +28,9 @@
 }
 
 .map-prime-location .map-gif {
+  display: block;
+  height: auto;
+  object-fit: cover;
   position: absolute;
   top: 0;
   left: 0;

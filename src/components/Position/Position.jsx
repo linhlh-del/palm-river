@@ -64,7 +64,7 @@ export default function Position() {
       <div className="vitri-header">
         <div className="container">
           <h2 className="title">
-            <span>{cmsText('location.title1', COPY['location.title1'])}</span>
+            <span>{cmsText('location.title1', COPY['location.title1'])}</span>{" "}
             <span>{cmsText('location.title2', COPY['location.title2'])}</span>
           </h2>
           <p className="desc">

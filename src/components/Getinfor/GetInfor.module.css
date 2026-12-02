@@ -88,7 +88,8 @@
 }
 
 .btn {
-  background: #c48506;
+  /* #976804: tương phản 4,9:1 với chữ trắng (WCAG AA), #c48506 cũ chỉ ~2,9:1 */
+  background: #976804;
   border: none;
   border-radius: 5px;
   padding: 0.625rem 2rem;

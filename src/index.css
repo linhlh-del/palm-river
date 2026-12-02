@@ -14,39 +14,38 @@ body {
   width: 100%;
   overflow-x: hidden;
 }
+/* Font WOFF2 + font-display: swap (review C4). Đường dẫn tương đối để Vite băm hash
+   và đóng gói đúng; bản cũ trỏ "/src/assets/fonts/*.ttf" không tồn tại → 404 trên production. */
 @font-face {
   font-family: "SVN-Mightiest";
-  src: url("/src/assets/fonts/SVN-Mightiest.otf") format("opentype");
+  src: url("./assets/fonts/SVN-Mightiest.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "BeVietnamPro-Light";
-  src: url("/src/assets/fonts/BeVietnamPro-Light.ttf") format("truetype");
+  src: url("./assets/fonts/BeVietnamPro-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "BeVietnamPro-Regular";
-  src: url("/src/assets/fonts/BeVietnamPro-Regular.ttf") format("truetype");
+  src: url("./assets/fonts/BeVietnamPro-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "DVNBeaufort-Regular";
-  src: url("/src/assets/fonts/DVNBeaufort-Regular.otf") format("opentype");
+  src: url("./assets/fonts/DVNBeaufort-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-}
-
-@font-face {
-  font-family: "fontawesome-webfont";
-  src: url("/src/assets/fonts/fontawesome-webfont.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
+  font-display: swap;
 }
 
 /* Responsive images */

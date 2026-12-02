@@ -402,3 +402,38 @@
     right: calc(100% + 8px);
   }
 }
+
+/* ════════════════════════════════════════
+   GIẢM HIỆU ỨNG CHẠY LIÊN TỤC (review C5 – rủi ro INP)
+   - Bỏ "glow" (animate box-shadow → vẽ lại mỗi khung hình), giữ bóng tĩnh.
+   - Mỗi nút chỉ còn 1 vòng sáng (transform/opacity chạy trên GPU), không 2–3 vòng.
+   - Người dùng bật "giảm chuyển động" → tắt hẳn animation.
+════════════════════════════════════════ */
+.fb__btn--phone,
+.fb__btn--price {
+  animation: none;
+}
+
+.fb__btn--phone .fb__ring--2,
+.fb__btn--zalo .fb__ring--2,
+.fb__btn--zalo .fb__ring--3,
+.fb__btn--price .fb__ring--2 {
+  animation: none;
+  display: none;
+}
+
+.fb__ring {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb__btn,
+  .fb__btn *,
+  .fb__ring {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fb__ring {
+    display: none;
+  }
+}

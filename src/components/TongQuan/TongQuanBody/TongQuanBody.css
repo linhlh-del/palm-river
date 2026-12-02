@@ -26,6 +26,7 @@
 }
 
 .tagline {
+  text-transform: uppercase;
   color: #d2b57c;
   font-size: 0.9rem;
   font-weight: 700;

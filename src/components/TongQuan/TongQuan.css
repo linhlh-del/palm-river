@@ -34,7 +34,7 @@
   width: 100%;
   aspect-ratio: 1920 / 850;
   min-height: 400px;
-  background-image: url(../../assets/images/main-content-bg.png);
+  background-image: url(../../assets/images/main-content-bg.webp);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

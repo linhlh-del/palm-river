@@ -71,3 +71,56 @@ export function getTrackingData() {
     ...utmData,
   };
 }
+
+/* ───────────── Click ID quảng cáo (review A8) ─────────────
+   gclid / gbraid / wbraid (Google Ads), ttclid (TikTok), fbclid (Meta).
+   Lưu vào localStorage 90 ngày, mỗi click ID mới trên URL ghi đè giá trị cũ cùng loại.
+   Gửi kèm payload lead để import offline conversion lên Google Ads / báo ngược Khách nét, Giao dịch. */
+const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid", "ttclid", "fbclid"];
+const CLICK_ID_STORAGE = "lead_click_ids";
+const CLICK_ID_TTL = 90 * 24 * 60 * 60 * 1000;
+
+function readClickIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CLICK_ID_STORAGE) || "{}");
+    const now = Date.now();
+    const out = {};
+    for (const key of CLICK_ID_KEYS) {
+      const item = raw[key];
+      if (item?.v && now - item.t < CLICK_ID_TTL) out[key] = item;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Gọi 1 lần khi app khởi động. */
+export function captureClickIds() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const stored = readClickIds();
+    let changed = false;
+    for (const key of CLICK_ID_KEYS) {
+      const v = params.get(key);
+      if (v) {
+        stored[key] = { v: v.slice(0, 500), t: Date.now() };
+        changed = true;
+      }
+    }
+    if (changed || Object.keys(stored).length) {
+      localStorage.setItem(CLICK_ID_STORAGE, JSON.stringify(stored));
+    }
+  } catch {
+    // localStorage bị chặn - bỏ qua
+  }
+}
+
+/** { gclid, gbraid, wbraid, ttclid, fbclid } — giá trị còn hạn, thiếu thì null. */
+export function getClickIds() {
+  const stored = readClickIds();
+  const params = new URLSearchParams(window.location.search);
+  const out = {};
+  for (const key of CLICK_ID_KEYS) out[key] = params.get(key) || stored[key]?.v || null;
+  return out;
+}

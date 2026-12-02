@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import mapPoster from "../../assets/images/amen-map-4.jpg"; // ảnh tĩnh, hiện trước khi gif load xong
-import mapGif from "../../assets/images/mapgif.gif";
-import mapPin from "../../assets/images/map-pin.png"; // đổi tên file theo đúng ảnh pin của bạn
+// GIF 3,5 MB đã đổi sang video (review C1/C5): MP4 ~180 KB, WebM ~350 KB
+import mapMp4 from "../../assets/images/mapgif.mp4";
+import mapWebm from "../../assets/images/mapgif.webm";
+import mapPin from "../../assets/images/map-pin.webp"; // đổi tên file theo đúng ảnh pin của bạn
 import "./MapPrimeLocation.css";
 
 // Thay link Google Maps thật của dự án vào đây
@@ -9,26 +11,72 @@ const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/HbfhHJmn4QTjivpZ6";
 
 export default function MapPrimeLocation() {
   const [gifLoaded, setGifLoaded] = useState(false);
+  // Người dùng bật "giảm chuyển động" → chỉ hiện ảnh tĩnh, không phát video
+  const [reduceMotion] = useState(
+    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
+  // Chỉ tải video khi bản đồ sắp vào màn hình (không tranh băng thông với màn hình đầu)
+  const wrapRef = useRef(null);
+  // Trình duyệt không có IntersectionObserver → tải luôn
+  const [inView, setInView] = useState(
+    () => typeof window === "undefined" || !("IntersectionObserver" in window),
+  );
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || inView) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [inView]);
 
   return (
-    <div className="map-prime-location">
+    <div className="map-prime-location" ref={wrapRef}>
       {/* Ảnh tĩnh fallback - luôn nằm dưới, mờ dần khi gif đã load */}
       <img
         src={mapPoster}
         className={`img-fluid map-poster ${gifLoaded ? "is-hidden" : ""}`}
-        alt="Vị trí Palm City"
+        alt="Bản đồ vị trí Palm City, TP. Thủ Đức"
+        loading="lazy"
+        decoding="async"
+        width="2400"
+        height="1286"
       />
 
       {/* Bản đồ động */}
-      <img
-        src={mapGif}
-        className={`img-fluid map-gif ${gifLoaded ? "is-visible" : ""}`}
-        alt="Bản đồ vị trí Palm City"
-        onLoad={() => setGifLoaded(true)}
-      />
+      {!reduceMotion && inView && (
+        <video
+          className={`img-fluid map-gif ${gifLoaded ? "is-visible" : ""}`}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label="Bản đồ động vị trí Palm City"
+          onLoadedData={() => setGifLoaded(true)}
+        >
+          <source src={mapWebm} type="video/webm" />
+          <source src={mapMp4} type="video/mp4" />
+        </video>
+      )}
 
       {/* Ghim vị trí */}
-      <img src={mapPin} className="layer-location" alt="Vị trí dự án" />
+      <img
+        src={mapPin}
+        className="layer-location"
+        alt="Ghim vị trí dự án Palm River"
+        loading="lazy"
+        decoding="async"
+        width="2018"
+        height="1010"
+      />
 
       {/* Nút Google Maps */}
       <div className="btn-gg-map">

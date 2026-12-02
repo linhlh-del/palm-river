@@ -3,60 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Dizim Widget -->
-    <!-- <script
-      src="https://api.dizim.vn/widget/widget.js"
-      data-api-url="https://api.dizim.vn/api/v1"
-      data-api-key="ask_wjik2sa6G0OjDa3FWbATK63S7Zkvm1ylgvFtdzy1m8A"
-      data-position="right"
-      data-color="#D5312D"
-    ></script> -->
-
-    <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-C0FRJWLPNQ"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-C0FRJWLPNQ");
-    </script>
-
-    <!-- Google tag (gtag.js) - 2122 - -->
-
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=AW-18452592122"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "AW-18452592122");
-    </script>
-    <script type="text/javascript">
-      (function (c, l, a, r, i, t, y) {
-        c[a] =
-          c[a] ||
-          function () {
-            (c[a].q = c[a].q || []).push(arguments);
-          };
-        t = l.createElement(r);
-        t.async = 1;
-        t.src = "https://www.clarity.ms/tag/" + i;
-        y = l.getElementsByTagName(r)[0];
-        y.parentNode.insertBefore(t, y);
-      })(window, document, "clarity", "script", "ytft1y7ooe");
-    </script>
-    <!-- Google Tag Manager -->
+    <!-- Kết nối sớm tới GTM (review C4) -->
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+    <!-- Google Tag Manager: container DUY NHẤT cho cả 2 domain (review A1/A2/C3).
+         GA4 G-0ESR0ZGDPK, Google Ads, Clarity, Meta/TikTok pixel đều cấu hình TRONG container,
+         không gắn cứng gtag/Clarity ở đây nữa (tránh tải 2 lần và đếm trùng). -->
     <script>
       (function (w, d, s, l, i) {
         w[l] = w[l] || [];
@@ -82,10 +34,6 @@
     <meta
       name="description"
       content="Palm River - căn hộ cao tầng hạng sang 1,9ha trong khu đô thị Palm City 30,2ha, mặt tiền cao tốc TP.HCM - Long Thành - Dầu Giây, TP. Thủ Đức. Liền kề The Global City, ba mặt giáp sông, bờ sông dài 2,7km. Chủ đầu tư Hướng Việt Properties."
-    />
-    <meta
-      name="keywords"
-      content="Palm River, Palm City, căn hộ ven sông Thủ Đức, Hướng Việt Properties, căn hộ Nam Rạch Chiếc, dự án căn hộ TP Thủ Đức, căn hộ cao cấp ven sông TPHCM, canho-palmriver"
     />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="Hướng Việt Properties" />
@@ -143,22 +91,45 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "RealEstateListing",
-        "name": "Palm River",
-        "description": "Căn hộ cao tầng hạng sang 1,9ha trong khu đô thị Palm City 30,2ha, mặt tiền cao tốc TP.HCM - Long Thành - Dầu Giây, TP. Thủ Đức. Ba mặt giáp sông, bờ sông dài 2,7km.",
-        "url": "https://canho-palmriver.vn/",
-        "image": "https://canho-palmriver.vn/images/logo/thumbnail.jpg",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Đường Song Hành Cao tốc TP.HCM - Long Thành - Dầu Giây, Khu Nam Rạch Chiếc",
-          "addressLocality": "TP. Thủ Đức",
-          "addressRegion": "TP. Hồ Chí Minh",
-          "addressCountry": "VN"
-        },
-        "developer": {
-          "@type": "Organization",
-          "name": "Hướng Việt Properties"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://canho-palmriver.vn/#organization",
+            "name": "Palm River - Palm City",
+            "url": "https://canho-palmriver.vn/",
+            "logo": "https://canho-palmriver.vn/images/logo/logo-title.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://canho-palmriver.vn/#website",
+            "name": "Palm River - Palm City",
+            "url": "https://canho-palmriver.vn/",
+            "inLanguage": "vi",
+            "publisher": { "@id": "https://canho-palmriver.vn/#organization" }
+          },
+          {
+            "@type": "RealEstateListing",
+            "@id": "https://canho-palmriver.vn/#listing",
+            "name": "Palm River",
+            "description": "Căn hộ cao tầng hạng sang 1,9ha trong khu đô thị Palm City 30,2ha, mặt tiền cao tốc TP.HCM - Long Thành - Dầu Giây, TP. Thủ Đức. Ba mặt giáp sông, bờ sông dài 2,7km.",
+            "url": "https://canho-palmriver.vn/",
+            "image": "https://canho-palmriver.vn/images/logo/thumbnail.jpg",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Đường Song Hành Cao tốc TP.HCM - Long Thành - Dầu Giây, Khu Nam Rạch Chiếc",
+              "addressLocality": "TP. Thủ Đức",
+              "addressRegion": "TP. Hồ Chí Minh",
+              "addressCountry": "VN"
+            },
+            "developer": { "@type": "Organization", "name": "Hướng Việt Properties" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://canho-palmriver.vn/" }
+            ]
+          }
+        ]
       }
     </script>
   </head>
@@ -173,18 +144,7 @@
       ></iframe
     ></noscript>
     <!-- End Google Tag Manager (noscript) -->
-    <div id="root">
-      <!-- Google Tag Manager (noscript) -->
-      <noscript
-        ><iframe
-          src="https://www.googletagmanager.com/ns.html?id=GTM-PC4QZXDN"
-          height="0"
-          width="0"
-          style="display: none; visibility: hidden"
-        ></iframe
-      ></noscript>
-      <!-- End Google Tag Manager (noscript) -->
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

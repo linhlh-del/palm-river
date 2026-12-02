@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./GetInfor.module.css";
 import toast from "react-hot-toast";
@@ -23,6 +23,7 @@ export default function GetInfor({
   formType = "getinfor",
 }) {
   const navigate = useNavigate();
+  const uid = useId();
   const [form, setForm] = useState({
     name: "",
     apartmentType: "",
@@ -99,11 +100,12 @@ export default function GetInfor({
             </div>
           )}
 
-          <form className={styles.form} onSubmit={handleSubmit}>
+          <form className={styles.form} onSubmit={handleSubmit} data-form-type={formType}>
             <div className={styles.inputGroup} style={{ position: "relative" }}>
-              <label>Họ và tên*</label>
+              <label htmlFor={`${uid}-name`}>Họ và tên*</label>
               <input
                 type="text"
+                id={`${uid}-name`}
                 name="name"
                 placeholder="Vui lòng nhập họ và tên"
                 value={form.name}
@@ -126,9 +128,10 @@ export default function GetInfor({
             </div>
 
             <div className={styles.inputGroup} style={{ position: "relative" }}>
-              <label>Số điện thoại*</label>
+              <label htmlFor={`${uid}-phone`}>Số điện thoại*</label>
               <input
                 type="tel"
+                id={`${uid}-phone`}
                 name="phone"
                 placeholder="Vui lòng nhập số điện thoại"
                 value={form.phone}
@@ -150,8 +153,9 @@ export default function GetInfor({
               )}
             </div>
             <div className={styles.inputGroup} style={{ position: "relative" }}>
-              <label>Nhu cầu</label>
+              <label htmlFor={`${uid}-apartmentType`}>Nhu cầu</label>
               <select
+                id={`${uid}-apartmentType`}
                 name="apartmentType"
                 value={form.apartmentType}
                 onChange={handleChange}

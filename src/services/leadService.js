@@ -5,7 +5,8 @@
 import { cmsLeadEndpoint } from '../cms/content';
 import { cmsTrack } from '../cms/tracker';
 const LEAD_WEBHOOK_URL = cmsLeadEndpoint || import.meta.env.VITE_LEAD_WEBHOOK_URL;
-import { getTrackingData } from "../utils/leadTracking";
+import { getTrackingData, getClickIds } from "../utils/leadTracking";
+import { pushGenerateLead } from "../utils/gtm";
 import { track, getTrackingIds } from "../utils/tracker";
 
 /**
@@ -30,6 +31,7 @@ export async function submitLead(leadData) {
   }
 
   const tracking = getTrackingData();
+  const clickIds = getClickIds();
 
   try {
     const response = await fetch(LEAD_WEBHOOK_URL, {
@@ -65,6 +67,13 @@ export async function submitLead(leadData) {
         utm_content: tracking.utm_content || null,
         utm_term: tracking.utm_term || null,
 
+        // Click ID quảng cáo (lưu 90 ngày) — để import offline conversion / báo ngược nguồn lead
+        gclid: clickIds.gclid,
+        gbraid: clickIds.gbraid,
+        wbraid: clickIds.wbraid,
+        ttclid: clickIds.ttclid,
+        fbclid: clickIds.fbclid,
+
         // (Tuỳ chọn) visitor_id/session_id để nối lead <-> hành trình.
         // Mặc định là {} (không thêm field nào) trừ khi bật VITE_TRACK_ATTACH_IDS=1.
         ...getTrackingIds(),
@@ -84,6 +93,24 @@ export async function submitLead(leadData) {
       return { success: false, error: errorMessage };
     }
 
+    // id lead do webhook trả về (nếu có) → transaction_id để Google Ads loại trùng
+    let leadId = null;
+    try {
+      const data = await response.clone().json();
+      leadId = data?.id ?? data?.lead_id ?? data?.leadId ?? null;
+    } catch {
+      // webhook không trả JSON - dùng UUID
+    }
+
+    // dataLayer → GTM → GA4 generate_lead + Google Ads conversion chính (+ Enhanced Conversions)
+    pushGenerateLead({
+      formType: leadData.formType,
+      apartmentTypes: leadData.apartmentTypes,
+      leadSource: tracking.utm_source || channelOf(tracking, clickIds),
+      leadId: leadId != null ? String(leadId) : null,
+      phone: leadData.phone,
+    });
+
     // Tracker: đúng 1 sự kiện "lead" cho mỗi lần gửi THÀNH CÔNG (chỉ gửi form_type, không PII)
     track("lead", { label: leadData.formType ?? "unknown" });
 
@@ -97,5 +124,20 @@ export async function submitLead(leadData) {
       error:
         "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.",
     };
+  }
+}
+
+// Kênh khi không có utm_source: paid (có click ID) / organic / referral / direct
+function channelOf(tracking, clickIds) {
+  if (clickIds.gclid || clickIds.gbraid || clickIds.wbraid) return "google_ads";
+  if (clickIds.fbclid) return "facebook";
+  if (clickIds.ttclid) return "tiktok";
+  try {
+    const ref = document.referrer ? new URL(document.referrer).hostname : "";
+    if (!ref || ref === window.location.hostname) return "(direct)";
+    if (/(^|\.)(google|bing|coccoc|yahoo)\./.test(ref)) return "organic";
+    return ref;
+  } catch {
+    return "(direct)";
   }
 }

@@ -52,7 +52,7 @@ function PdfIcon(props) {
 
 export default function FloatingButtons({ onOpenModal }) {
   return (
-    <div className={styles.fb__wrapper}>
+    <div className={styles.fb__wrapper} data-cta-location="floating">
       {/* ── Phone ── */}
 
       <a
