@@ -53,11 +53,16 @@ function preloadHints(html) {
   try { files = readdirSync(join(dist, 'assets')); } catch { return html; }
   const find = (re) => files.find((f) => re.test(f));
   const tags = [];
+  // Phải khớp srcset trong Hero.jsx (640w / 960w / 1920w), nếu lệch trình duyệt tải 2 lần
+  const heroSmall = find(/^palm-city-hero-640-[\w-]+\.webp$/);
   const heroMobile = find(/^palm-city-hero-960-[\w-]+\.webp$/);
-  const hero = find(/^palm-city-hero-(?!960)[\w-]+\.webp$/);
+  const hero = find(/^palm-city-hero-(?!(?:640|960)-)[\w-]+\.webp$/);
   const heroCms = cms.images?.['hero.image']?.src;
   if (heroCms) tags.push(`<link rel="preload" as="image" href="${esc(heroCms)}" fetchpriority="high" />`);
-  else if (hero && heroMobile) tags.push(`<link rel="preload" as="image" href="/assets/${hero}" imagesrcset="/assets/${heroMobile} 960w, /assets/${hero} 1920w" imagesizes="100vw" fetchpriority="high" />`);
+  else if (hero && heroMobile) {
+    const set = [heroSmall && `/assets/${heroSmall} 640w`, `/assets/${heroMobile} 960w`, `/assets/${hero} 1920w`].filter(Boolean).join(', ');
+    tags.push(`<link rel="preload" as="image" href="/assets/${hero}" imagesrcset="${set}" imagesizes="100vw" fetchpriority="high" />`);
+  }
   const bg = find(/^(bg-web|area-\d)-[\w-]+\.jpg$/); // nền bg-web.jpg (Vite gộp các file trùng nội dung area-1..4)
   if (bg) tags.push(`<link rel="preload" as="image" href="/assets/${bg}" />`);
   const font = find(/^DVNBeaufort-Regular-[\w-]+\.woff2$/);
