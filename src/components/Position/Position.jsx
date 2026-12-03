@@ -1,18 +1,9 @@
 import React, { useEffect, useRef } from "react";
-import sparkle from "../../assets/images/sparkle.png";
 import "./Position.css";
 import GetInfor from "../Getinfor/GetInfor.jsx";
-import markerIcon from "../../assets/images/marker-main.png";
 import MapPrimeLocation from "../MapPrime/MapPrimeLocation.jsx";
 import { cmsText } from "../../cms/content";
 import { COPY } from "../../cms/copy";
-
-const renderDecoratedTitle = (label) => (
-  <span className="title-line">
-    <img src={sparkle} alt="" className="title-sparkle" />
-    <span className="title-label">{label}</span>
-  </span>
-);
 
 // Dùng riêng cho title trong các card (data) - có diamond thay vì sparkle
 const renderCardTitle = (label) => (

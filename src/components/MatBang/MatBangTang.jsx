@@ -20,6 +20,8 @@ import {
   ZONES,
 } from "./data";
 import matBangTongThe from "../../assets/images/matbang/mat-bang-tong-the.webp";
+import matBangTongThe1024 from "../../assets/images/matbang/mat-bang-tong-the-1024.webp";
+import matBangTongThe1600 from "../../assets/images/matbang/mat-bang-tong-the-1600.webp";
 
 const toDur = (v) =>
   v == null ? undefined : typeof v === "number" ? `${v}s` : v;
@@ -109,10 +111,9 @@ function useIsMobile(breakpoint) {
   });
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined") return undefined;
     const mql = window.matchMedia(`(max-width: ${breakpoint}px)`);
     const onChange = (e) => setIsMobile(e.matches);
-    setIsMobile(mql.matches);
     mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
   }, [breakpoint]);
@@ -148,9 +149,7 @@ export default function MatBangTang({
   breatheSpeed,
   transitionSpeed,
   popupSpeed,
-  // Kích thước popup: số (px) hoặc chuỗi CSS ("360px", "42%"...). Popup giờ
-  // chỉ còn 1 ảnh layout căn hộ (không còn cột chữ) nên chỉ cần popupWidth —
-  // popupImageWidth vẫn được giữ lại để tương thích ngược, không dùng nữa.
+  // Kích thước popup: số (px) hoặc chuỗi CSS ("360px", "42%"...).
   popupWidth,
   popupImageWidth,
   // z-index của popup SAU KHI đã portal ra document.body (thoát khỏi mọi
@@ -472,14 +471,20 @@ export default function MatBangTang({
         )
       : null;
 
+  const resolvedSrcSet =
+    imageSrcSet ??
+    (imageSrc === matBangTongThe
+      ? `${matBangTongThe1024} 1024w, ${matBangTongThe1600} 1600w, ${matBangTongThe} 2528w`
+      : undefined);
+
   return (
     <div className="mbt" style={rootStyle}>
       <div ref={stageRef} className="mbt__stage" style={stageStyle}>
         <img
           className="mbt__img"
           src={imageSrc}
-          srcSet={imageSrcSet}
-          sizes={imageSizes}
+          srcSet={resolvedSrcSet}
+          sizes={resolvedSrcSet ? imageSizes : undefined}
           alt={imageAlt}
           width={imageWidth}
           height={imageHeight}

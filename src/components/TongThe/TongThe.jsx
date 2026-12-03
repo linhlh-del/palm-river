@@ -1,9 +1,5 @@
 import "./TongThe.css";
 import { useState } from "react";
-import matBangImg from "../../assets/images/masterplan.jpg";
-import matBangImg800 from "../../assets/images/masterplan-800.webp";
-import matBangImg1600 from "../../assets/images/masterplan-1600.webp";
-import { pickBg } from "../../utils/responsiveBg";
 import arrowImg from "../../assets/images/arrow-icon.png";
 import { BUILDINGS } from "./data";
 import { cmsText, cmsImage } from "../../cms/content";
@@ -27,22 +23,8 @@ const STROKE_WIDTH_RATIO = 2 / 276;
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function TongThe() {
-  const [page, setPage] = useState(0);
   const [hovered, setHovered] = useState(null);
-
-  // Touch swipe
-  let _touchX = 0;
-  const onTouchStart = (e) => {
-    _touchX = e.touches[0].clientX;
-  };
-  const onTouchEnd = (e) => {
-    const diff = _touchX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) {
-      setPage((p) =>
-        diff > 0 ? Math.min(p + 1, PAGES.length - 1) : Math.max(p - 1, 0),
-      );
-    }
-  };
+  const masterplanCms = cmsImage('masterplan.image', '');
 
   return (
     <section className="mb masterplan_site" id="mat-bang-tong-the">
@@ -66,9 +48,7 @@ export default function TongThe() {
       {/* ── Image block: ảnh masterplan + overlay building ── */}
       <div
         className="mb__image-block"
-        style={{
-          backgroundImage: `url(${cmsImage('masterplan.image', pickBg([[768, matBangImg800], [1280, matBangImg1600], [Infinity, matBangImg]]))})`,
-        }}
+        style={masterplanCms ? { backgroundImage: `url(${masterplanCms})` } : undefined}
       >
         <div className="mb__buildings">
           {/* Glow SVG — luôn hiện */}
@@ -205,12 +185,16 @@ export default function TongThe() {
                 <img
                   src={arrowImg}
                   alt=""
+                  width="32"
+                  height="32"
                   className="mb__hint-imgBack"
                   draggable={false}
                 />
                 <img
                   src={arrowImg}
                   alt=""
+                  width="32"
+                  height="32"
                   className="mb__hint-imgFront"
                   draggable={false}
                 />

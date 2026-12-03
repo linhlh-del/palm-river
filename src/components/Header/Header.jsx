@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../../assets/images/logo-612.webp"; // WebP 37 KB (PNG gốc 114 KB)
+import logo240 from "../../assets/images/logo-240.webp";
 import menuIcon from "../../assets/images/logo-menu.png";
-import logoRever from "../../assets/images/logo-rever.png";
+import { activateAllDeferredSections } from "../../utils/deferredSections.js";
 import "./Header.css";
 
 const NAV_ITEMS = [
@@ -26,7 +27,7 @@ export default function Header({ onOpenModal, variant = "full" }) {
   // Shadow khi scroll
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -79,10 +80,29 @@ export default function Header({ onOpenModal, variant = "full" }) {
       return;
     }
 
+    activateAllDeferredSections();
     const target = document.querySelector(href);
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
     }
+    const placeholder = document.querySelector(`[data-deferred-target="${sectionId}"]`);
+    if (placeholder) {
+      placeholder.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    let attempts = 0;
+    const alignWhenReady = () => {
+      const mounted = document.querySelector(href);
+      if (mounted) {
+        mounted.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (attempts < 25) {
+        attempts += 1;
+        setTimeout(alignWhenReady, 60);
+      }
+    };
+    setTimeout(alignWhenReady, 60);
   };
 
   const handleCTA = () => {
@@ -116,7 +136,14 @@ export default function Header({ onOpenModal, variant = "full" }) {
         {/* Logo */}
         <div className="hd__logo">
           <a href="#top" onClick={handleLogoClick}>
-            <img src={logo} alt="Palm City" />
+            <img
+              src={logo}
+              srcSet={`${logo240} 240w, ${logo} 612w`}
+              sizes="(max-width: 768px) 80px, 96px"
+              width="612"
+              height="286"
+              alt="Palm City"
+            />
           </a>
         </div>
 
@@ -148,7 +175,7 @@ export default function Header({ onOpenModal, variant = "full" }) {
               aria-label="Mở menu"
               aria-expanded={menuOpen}
             >
-              <img src={menuIcon} alt="Menu" />
+              <img src={menuIcon} alt="Menu" width="30" height="30" />
             </button>
           </>
         )}

@@ -1,11 +1,6 @@
 // MainContent.jsx
 import React from "react";
 import "./TongQuan.css";
-
-import imgBg from "../../assets/images/main-content-bg.webp";
-import imgBg1024 from "../../assets/images/main-content-bg-1024.webp";
-import { pickBg } from "../../utils/responsiveBg";
-import reverLogo from "../../assets/images/logo-rever.png";
 import TongQuanBody from "./TongQuanBody/TongQuanBody.jsx";
 /* ── Dot SVG: node tròn trên đường line ── */
 const Dot = () => (
@@ -56,12 +51,8 @@ const TongQuan = React.forwardRef((props, ref) => {
         </div>
       </div>
 
-      {/* Background image */}
-      <div
-        className="mc__bg"
-        style={{ backgroundImage: `url(${pickBg([[768, imgBg1024], [Infinity, imgBg]])})` }}
-        aria-hidden="true"
-      />
+      {/* Background image (chọn kích thước theo @media trong TongQuan.css — SSR-safe) */}
+      <div className="mc__bg" aria-hidden="true" />
     </section>
   );
 });

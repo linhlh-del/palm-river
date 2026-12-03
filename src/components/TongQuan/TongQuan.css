@@ -7,7 +7,7 @@
   position: relative;
   width: 100%;
   /* background: #343F21; */
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -39,6 +39,24 @@
   background-size: cover;
   background-repeat: no-repeat;
   pointer-events: none;
+}
+
+@media (max-width: 1600px) {
+  .mc__bg {
+    background-image: url(../../assets/images/main-content-bg-1600.webp);
+  }
+}
+
+@media (max-width: 1024px) {
+  .mc__bg {
+    background-image: url(../../assets/images/main-content-bg-1024.webp);
+  }
+}
+
+@media (max-width: 768px) {
+  .mc__bg {
+    background-image: url(../../assets/images/main-content-bg-800.webp);
+  }
 }
 
 /* ════════════════════════════════════════

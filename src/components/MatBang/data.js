@@ -275,7 +275,7 @@ export const T4_2PN_DB_CHIP = {
   image: layout2pnDb,
   desc: "Phiên bản giới hạn 2 phòng ngủ, layout độc bản trong tòa.",
   area: 121.9,
-  labelTop: "68.5%",
+  labelTop: "70%",
   labelLeft: "88%",
 };
 export const T4_2PN_DB_2_CHIP = {

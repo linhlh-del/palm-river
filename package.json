@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/fetch-cms.mjs && node scripts/build-cms-schema.mjs && vite build && node scripts/apply-cms-html.mjs",
+    "build": "node scripts/fetch-cms.mjs && node scripts/build-cms-schema.mjs && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/apply-cms-html.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

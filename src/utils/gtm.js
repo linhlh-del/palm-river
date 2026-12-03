@@ -136,6 +136,7 @@ function onFocusIn(ev) {
 let io = null;
 const timers = new Map();
 const seen = new Set();
+const observedEls = new WeakSet();
 
 function sectionKey(id) {
   return `${window.location.pathname}#${id}`;
@@ -145,8 +146,8 @@ function observeSections() {
   if (!io) return;
   SECTION_IDS.forEach((id) => {
     const el = document.getElementById(id);
-    if (el && !el.dataset.gtmObserved) {
-      el.dataset.gtmObserved = "1";
+    if (el && !observedEls.has(el)) {
+      observedEls.add(el);
       io.observe(el);
     }
   });

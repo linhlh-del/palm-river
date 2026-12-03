@@ -10,7 +10,7 @@ import { COPY } from "../../cms/copy";
 function ArrowIcon({ direction = "right" }) {
   const src = direction === "left" ? arrowLeft : arrowRight;
 
-  return <img src={src} alt="" className="pc-news__arrow-img" />;
+  return <img src={src} alt="" width="18" height="18" className="pc-news__arrow-img" />;
 }
 
 /**
@@ -70,7 +70,6 @@ export default function News({
       el.removeEventListener("scroll", updateEdges);
       window.removeEventListener("resize", updateEdges);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [updateEdges, displayItems]);
 
   const scrollByCard = (direction) => {
@@ -163,7 +162,14 @@ export default function News({
                   to={href}
                   aria-label={item.title}
                 >
-                  <img src={item.image_url} alt={item.title} loading="lazy" />
+                  <img
+                    src={item.image_url}
+                    alt={item.title}
+                    width="640"
+                    height="420"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="pc-card__tag">{item.tag}</span>
                 </Link>
 
@@ -177,7 +183,11 @@ export default function News({
                     <span className="pc-card__date">
                       {formatDate(item.published_at)}
                     </span>
-                    <Link className="pc-card__link" to={href}>
+                    <Link
+                      className="pc-card__link"
+                      to={href}
+                      aria-label={`Đọc thêm: ${item.title}`}
+                    >
                       Đọc thêm
                       <ArrowIcon />
                     </Link>

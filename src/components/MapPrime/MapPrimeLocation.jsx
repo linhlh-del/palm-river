@@ -3,9 +3,10 @@ import mapGif from "../../assets/images/mapgif.gif";
 import mapGifReducedMotion from "../../assets/images/mapgif-reduced-motion.webp";
 import mapPin from "../../assets/images/map-pin.webp"; // đổi tên file theo đúng ảnh pin của bạn
 import mapPin800 from "../../assets/images/map-pin-800.webp";
+import mapPin1360 from "../../assets/images/map-pin-1360.webp";
 import mapPin1600 from "../../assets/images/map-pin-1600.webp";
 
-const MAP_SIZES = "(max-width: 991px) 100vw, 60vw";
+const MAP_SIZES = "(max-width: 991px) 100vw, 95vw";
 import "./MapPrimeLocation.css";
 
 // Thay link Google Maps thật của dự án vào đây
@@ -13,19 +14,24 @@ const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/HbfhHJmn4QTjivpZ6";
 
 export default function MapPrimeLocation() {
   const [gifLoaded, setGifLoaded] = useState(false);
-  // Người dùng bật "giảm chuyển động" → chỉ hiện ảnh tĩnh, không phát video
-  const [reduceMotion] = useState(
-    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  );
-  // Chỉ tải video khi bản đồ sắp vào màn hình (không tranh băng thông với màn hình đầu)
+  // Khởi tạo false để đồng nhất giữa HTML prerender (SSR) và client hydration
+  const [reduceMotion, setReduceMotion] = useState(false);
+  // Chỉ tải ảnh động khi bản đồ sắp vào màn hình (không tranh băng thông với màn hình đầu)
   const wrapRef = useRef(null);
-  // Trình duyệt không có IntersectionObserver → tải luôn
-  const [inView, setInView] = useState(
-    () => typeof window === "undefined" || !("IntersectionObserver" in window),
-  );
+  const [inView, setInView] = useState(false);
+
   useEffect(() => {
+    const prefersReduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduce) {
+      const t = setTimeout(() => setReduceMotion(true), 0);
+      return () => clearTimeout(t);
+    }
     const el = wrapRef.current;
-    if (!el || inView) return undefined;
+    if (!el) return undefined;
+    if (!("IntersectionObserver" in window)) {
+      const t = setTimeout(() => setInView(true), 0);
+      return () => clearTimeout(t);
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -37,7 +43,7 @@ export default function MapPrimeLocation() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [inView]);
+  }, []);
 
   return (
     <div className="map-prime-location" ref={wrapRef}>
@@ -58,7 +64,7 @@ export default function MapPrimeLocation() {
       {/* Ghim vị trí */}
       <img
         src={mapPin}
-        srcSet={`${mapPin800} 800w, ${mapPin1600} 1600w, ${mapPin} 2018w`}
+        srcSet={`${mapPin800} 800w, ${mapPin1360} 1360w, ${mapPin1600} 1600w, ${mapPin} 2018w`}
         sizes={MAP_SIZES}
         className="layer-location"
         alt="Ghim vị trí dự án Palm River"

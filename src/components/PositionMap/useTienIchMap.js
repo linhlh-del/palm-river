@@ -150,11 +150,14 @@ export function useTienIchMap() {
     // chỉ riêng component này) còn đang dịch chuyển (web-font load muộn,
     // ảnh phía trên load xong đổi chiều cao trang, hoặc hiệu ứng "hiện dần
     // khi cuộn tới" mà trang đang dùng cho section này).
-    const applyFitScale = () => {
+    let lastAppliedFit = 0;
+    const applyFitScale = (forceReapply = false) => {
       const viewport = viewportRef.current;
       if (!viewport) return;
       const fit = viewport.clientWidth / SCENE_WIDTH;
       if (!fit) return; // container chưa có kích thước thật (chưa layout xong)
+      if (!forceReapply && Math.abs(fit - lastAppliedFit) < 0.0001) return;
+      lastAppliedFit = fit;
       fitScaleRef.current = fit;
       panzoom.setOptions({ minScale: fit, maxScale: fit * 5 });
       if (userInteracted) return; // người dùng đã tự kéo -> không can thiệp nữa
@@ -165,43 +168,14 @@ export function useTienIchMap() {
       }
     };
 
-    applyFitScale();
+    const initialRaf = requestAnimationFrame(() => applyFitScale(true));
 
-    // "Settle loop": đo + fit lại LIÊN TỤC bằng rAF trong một khoảng thời
-    // gian ngắn — rẻ và luôn idempotent (không đổi gì nếu đã đúng), nhưng
-    // bắt được MỌI kiểu dịch layout muộn, kể cả những kiểu không bắn ra sự
-    // kiện DOM rõ ràng (vd thư viện animation cuộn set style bằng JS mỗi
-    // frame thay vì dùng CSS transition). Tự dừng ngay khi user thao tác
-    // tay, hoặc hết thời gian chờ.
-    const runSettleLoop = (durationMs) => {
-      let frame = null;
-      const stopAt = performance.now() + durationMs;
-      const loop = (now) => {
-        if (userInteracted || now > stopAt) return;
-        applyFitScale();
-        frame = requestAnimationFrame(loop);
-      };
-      frame = requestAnimationFrame(loop);
-      return () => frame && cancelAnimationFrame(frame);
-    };
-
-    // 1) Settle ngay sau mount — phòng trường hợp component nằm ngay trong
-    //    khung nhìn đầu trang (không cần cuộn) mà layout vẫn còn dịch nhẹ.
-    const stopMountSettle = runSettleLoop(1200);
-
-    // 2) Settle lại MỖI LẦN component thật sự cuộn vào khung nhìn — đây là
-    //    nguyên nhân chính của lỗi "phải kéo đến component mới bị lệch":
-    //    hiệu ứng hiện-khi-cuộn (nếu trang đang dùng) chỉ chạy tại thời
-    //    điểm này, xảy ra trễ hơn nhiều so với lúc mount nên các mốc canh
-    //    theo thời gian mount (rAF/window load) phía trên không bắt kịp.
-    let stopIntersectSettle = null;
+    // Khi section cuộn vào khung nhìn, kiểm tra lại fitScale 1 lần bằng rAF
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         if (userInteracted) return;
-        const entry = entries[0];
-        if (entry?.isIntersecting) {
-          if (stopIntersectSettle) stopIntersectSettle();
-          stopIntersectSettle = runSettleLoop(1200);
+        if (entries[0]?.isIntersecting) {
+          requestAnimationFrame(() => applyFitScale());
         }
       },
       { threshold: 0.15 },
@@ -215,8 +189,7 @@ export function useTienIchMap() {
     resizeObserver.observe(viewportRef.current);
 
     return () => {
-      stopMountSettle();
-      if (stopIntersectSettle) stopIntersectSettle();
+      cancelAnimationFrame(initialRaf);
       intersectionObserver.disconnect();
       viewportEl.removeEventListener("pointerdown", markUserInteracted);
       viewportEl.removeEventListener("wheel", markUserInteracted);

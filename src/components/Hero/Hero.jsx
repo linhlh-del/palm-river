@@ -1,4 +1,6 @@
 import heroBg from "../../assets/images/palm-city-hero.webp";
+import heroBg1440 from "../../assets/images/palm-city-hero-1440.webp";
+import heroBg1088 from "../../assets/images/palm-city-hero-1088.webp";
 import heroBgMobile from "../../assets/images/palm-city-hero-960.webp";
 import heroBgSmall from "../../assets/images/palm-city-hero-640.webp";
 import { cmsImage } from "../../cms/content";
@@ -6,8 +8,11 @@ import "./Hero.css";
 
 export default function Hero() {
   const src = cmsImage("hero.image", heroBg);
-  // Ảnh từ CMS chỉ có 1 kích thước; ảnh mặc định có bản 960px cho mobile
-  const srcSet = src === heroBg ? `${heroBgSmall} 640w, ${heroBgMobile} 960w, ${heroBg} 1920w` : undefined;
+  // Ảnh từ CMS chỉ có 1 kích thước; ảnh mặc định có bản 640/960/1088/1440/1920 cho mọi DPR
+  const srcSet =
+    src === heroBg
+      ? `${heroBgSmall} 640w, ${heroBgMobile} 960w, ${heroBg1088} 1088w, ${heroBg1440} 1440w, ${heroBg} 1920w`
+      : undefined;
   return (
     <div className="hero">
       <img

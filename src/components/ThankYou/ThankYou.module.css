@@ -2,7 +2,7 @@
 .pageWrapper {
   min-height: 100vh;
   width: 100%;
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   display: flex;
   align-items: center;
   justify-content: center;

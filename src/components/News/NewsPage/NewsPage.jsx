@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./NewsPage.css";
 import Header from "../../Header/Header.jsx";
 import { cmsText } from "../../../cms/content";
 import { COPY } from "../../../cms/copy";
 import Footer from "../../Footer/Footer.jsx";
+import { PrerenderDataContext, getInitialArticles } from "../../../prerender-context";
 import {
   fetchNewsList,
   getFeatured,
@@ -14,7 +15,8 @@ import {
 } from "../../../services/newsService";
 
 export default function NewsPage() {
-  const [articles, setArticles] = useState(null); // null = đang tải
+  const ssrArticles = useContext(PrerenderDataContext);
+  const [articles, setArticles] = useState(() => ssrArticles || getInitialArticles());
   const [fetchError, setFetchError] = useState(null);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function NewsPage() {
       })
       .catch((err) => {
         console.error("Lỗi tải danh sách tin tức:", err);
-        if (!cancelled) {
+        if (!cancelled && !articles) {
           setFetchError(
             "Không tải được danh sách tin tức. Vui lòng kiểm tra kết nối và thử lại.",
           );
@@ -34,6 +36,7 @@ export default function NewsPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Đang tải
@@ -117,7 +120,11 @@ export default function NewsPage() {
                 <img
                   src={featured.image_url}
                   alt={featured.title}
-                  loading="lazy"
+                  width="800"
+                  height="520"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </Link>
             </figure>
@@ -150,7 +157,14 @@ export default function NewsPage() {
             <article className="pn-news-item" key={item.id}>
               <figure>
                 <Link to={getHref(item.id)}>
-                  <img src={item.image_url} alt={item.title} loading="lazy" />
+                  <img
+                    src={item.image_url}
+                    alt={item.title}
+                    width="640"
+                    height="420"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </Link>
               </figure>
               <div className="pn-title-news">

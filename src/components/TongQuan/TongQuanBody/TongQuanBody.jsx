@@ -1,7 +1,9 @@
 import React from "react";
 import "./TongQuanBody.css";
-import imgbanner from "../../../assets/images/tongquanbody.jpg";
+import imgbanner from "../../../assets/images/tongquanbody-1600.webp";
+import imgbanner1200 from "../../../assets/images/tongquanbody-1200.webp";
 import imgbanner800 from "../../../assets/images/tongquanbody-800.webp";
+import imgbanner640 from "../../../assets/images/tongquanbody-640.webp";
 import { cmsText, cmsImage } from "../../../cms/content";
 import { COPY } from "../../../cms/copy";
 /**
@@ -75,8 +77,12 @@ const TongQuanBody = () => {
         <div className="image-content">
           <img
             src={overviewSrc}
-            srcSet={overviewSrc === imgbanner ? `${imgbanner800} 800w, ${imgbanner} 1600w` : undefined}
-            sizes="(max-width: 991px) 100vw, 50vw"
+            srcSet={
+              overviewSrc === imgbanner
+                ? `${imgbanner640} 640w, ${imgbanner800} 800w, ${imgbanner1200} 1200w, ${imgbanner} 1600w`
+                : undefined
+            }
+            sizes="(max-width: 768px) calc(100vw - 32px), 50vw"
             alt="Phối cảnh tổng quan dự án Palm River, Palm City"
             className="content-img"
             loading="lazy"

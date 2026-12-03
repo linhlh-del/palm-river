@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useContext, useEffect, useRef, useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   fetchNewsList,
@@ -8,15 +8,17 @@ import {
   getRelated,
   formatDate,
 } from "../../../services/newsService";
+import { PrerenderDataContext, getInitialArticles } from "../../../prerender-context";
 import { SITE_INFO } from "../../../data/saleInfo";
 import "./NewsDetailPage.css";
 import Header from "../../Header/Header.jsx";
 import GetInfor from "../../Getinfor/GetInfor.jsx";
 
-/* SEO bài viết (review S10): JSON-LD Article + BreadcrumbList, title/description/canonical theo bài.
-   Nội dung JSON được escape "<" để không thể đóng thẻ <script>. */
+/* SEO bài viết (review S10, B3): JSON-LD Article + BreadcrumbList, title/description/canonical theo bài.
+   Gỡ #site-schema (RealEstateListing của trang chủ) khi điều hướng SPA vào trang bài viết. */
 function ArticleSeo({ article, imageSrc }) {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "https://canho-palmriver.vn";
   const url = `${origin}/tin-tuc/${article.id}`;
   const image = imageSrc ? new URL(imageSrc, origin || "https://canho-palmriver.vn").href : undefined;
 
@@ -24,6 +26,9 @@ function ArticleSeo({ article, imageSrc }) {
     const prevTitle = document.title;
     const desc = document.querySelector('meta[name="description"]');
     const canonical = document.querySelector('link[rel="canonical"]');
+    const siteSchema = document.getElementById("site-schema");
+    const siteSchemaClone = siteSchema ? siteSchema.cloneNode(true) : null;
+    if (siteSchema) siteSchema.remove();
     const prevDesc = desc?.getAttribute("content");
     const prevCanonical = canonical?.getAttribute("href");
     document.title = `${article.title} | Palm River`;
@@ -33,6 +38,9 @@ function ArticleSeo({ article, imageSrc }) {
       document.title = prevTitle;
       if (desc && prevDesc != null) desc.setAttribute("content", prevDesc);
       if (canonical && prevCanonical != null) canonical.setAttribute("href", prevCanonical);
+      if (siteSchemaClone && !document.getElementById("site-schema")) {
+        document.head.appendChild(siteSchemaClone);
+      }
     };
   }, [article.title, article.excerpt, url]);
 
@@ -181,16 +189,16 @@ function ArticleImage({ src, caption }) {
  * ------------------------------------------------------------------------ */
 export default function NewsDetailPage({ onOpenModal }) {
   const { articleId } = useParams();
+  const ssrArticles = useContext(PrerenderDataContext);
 
   // --- state & refs: khai báo TẤT CẢ hook trước mọi return sớm bên dưới,
   // để không vi phạm Rules of Hooks khi thêm trạng thái loading/error ---
-  const [articles, setArticles] = useState(null); // null = đang tải
+  const [articles, setArticles] = useState(() => ssrArticles || getInitialArticles());
   const [fetchError, setFetchError] = useState(null);
   const trackRef = useRef(null);
   const [copied, setCopied] = useState(false);
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-  const [slideIndex, setSlideIndex] = useState(0);
+  const [slideState, setSlideState] = useState({ id: articleId, index: 0 });
+  const slideIndex = slideState.id === articleId ? slideState.index : 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -200,7 +208,7 @@ export default function NewsDetailPage({ onOpenModal }) {
       })
       .catch((err) => {
         console.error("Lỗi tải danh sách bài viết:", err);
-        if (!cancelled) {
+        if (!cancelled && !articles) {
           setFetchError(
             "Không tải được bài viết. Vui lòng kiểm tra kết nối và thử lại.",
           );
@@ -209,6 +217,7 @@ export default function NewsDetailPage({ onOpenModal }) {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const article = articles
@@ -217,11 +226,10 @@ export default function NewsDetailPage({ onOpenModal }) {
 
   // Reset UI (carousel, scroll) khi chuyển sang bài viết khác
   useEffect(() => {
-    if (!article) return;
-    setSlideIndex(0);
+    if (!articleId) return;
     if (trackRef.current) trackRef.current.scrollTo({ left: 0 });
     window.scrollTo({ top: 0 });
-  }, [article?.id]);
+  }, [articleId]);
 
   const handleCopyLink = useCallback(async () => {
     try {
@@ -316,14 +324,10 @@ export default function NewsDetailPage({ onOpenModal }) {
       ? track.firstChild.offsetWidth + 24
       : 400;
     track.scrollBy({ left: dir * cardWidth, behavior: "smooth" });
-    setSlideIndex((i) => Math.min(Math.max(i + dir, 0), related.length - 1));
-  };
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
+    setSlideState({
+      id: articleId,
+      index: Math.min(Math.max(slideIndex + dir, 0), related.length - 1),
+    });
   };
 
   return (

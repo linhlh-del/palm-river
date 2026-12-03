@@ -6,18 +6,12 @@ import { FILTERS, GALLERY_ITEMS } from "./data";
 import arrowLeft from "../../assets/images/arrow-left.png";
 import arrowRight from "../../assets/images/arrow-right.png";
 
-export default function HinhAnh({ onOpenModal }) {
+export default function HinhAnh() {
   const [activeCategory, setActiveCategory] = useState("canhquan");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   // Lưu lại những ảnh đã load xong (theo src) để không bị chớp lại
   // khi quay về category đã xem trước đó.
   const [loadedImages, setLoadedImages] = useState(() => new Set());
-
-  const handleOpenModal = () => {
-    if (typeof onOpenModal === "function") {
-      onOpenModal();
-    }
-  };
 
   const gallery = useMemo(
     () => GALLERY_ITEMS.filter((item) => item.category === activeCategory),
@@ -91,6 +85,8 @@ export default function HinhAnh({ onOpenModal }) {
                     srcSet={currentItem.srcSet}
                     sizes="(max-width: 991px) 100vw, 70vw"
                     alt={currentItem.alt}
+                    width="1600"
+                    height="1067"
                     loading="lazy"
                     decoding="async"
                     className={`tinb-img ${
@@ -114,7 +110,7 @@ export default function HinhAnh({ onOpenModal }) {
               onClick={goToPrev}
               aria-label="Ảnh trước"
             >
-              <img src={arrowLeft} alt="Ảnh trước" />
+              <img src={arrowLeft} alt="" width="20" height="20" />
             </button>
 
             <button
@@ -123,7 +119,7 @@ export default function HinhAnh({ onOpenModal }) {
               onClick={goToNext}
               aria-label="Ảnh tiếp theo"
             >
-              <img src={arrowRight} alt="Ảnh tiếp theo" />
+              <img src={arrowRight} alt="" width="20" height="20" />
             </button>
           </div>
         </div>
@@ -143,6 +139,8 @@ export default function HinhAnh({ onOpenModal }) {
                 srcSet={item.srcSet}
                 sizes="(max-width: 991px) 50vw, 25vw"
                 alt={item.alt}
+                width="1600"
+                height="1067"
                 loading="lazy"
                 decoding="async"
                 className={`tinb-img ${

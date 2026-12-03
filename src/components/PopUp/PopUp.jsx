@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./PopUp.module.css";
 import logo from "../../assets/images/logo-612.webp"; // WebP 37 KB (PNG gốc 114 KB)
+import logo240 from "../../assets/images/logo-240.webp";
 import projectImage from "../../assets/images/popup.jpg";
 import shieldIcon from "../../assets/images/shield-half.png";
 import headsetIcon from "../../assets/images/headset.png";
@@ -79,6 +80,10 @@ function PopupVisual() {
         <img
           src={projectImage}
           alt="Phối cảnh dự án Palm River"
+          width="800"
+          height="1000"
+          loading="lazy"
+          decoding="async"
           onError={() => setBroken(true)}
         />
         <div className={styles.visualFallback} aria-hidden="true" />
@@ -106,15 +111,22 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ message: "", type: "success" });
+  const [syncedOpenState, setSyncedOpenState] = useState({
+    isOpen,
+    initialMessage,
+  });
 
-  // Mỗi lần popup được mở lại với 1 initialMessage mới (VD: đổi toà rồi bấm
-  // CTA lần nữa) thì đồng bộ lại ô message — không đụng name/phone/email
-  // người dùng có thể đã gõ dở trước đó trong cùng phiên mở.
-  useEffect(() => {
+  // Mỗi lần popup mở lại với initialMessage mới (VD: đổi toà rồi bấm CTA lần nữa)
+  // thì đồng bộ lại ô message ngay trong render (chuẩn React, không gây cascading effect).
+  if (
+    syncedOpenState.isOpen !== isOpen ||
+    syncedOpenState.initialMessage !== initialMessage
+  ) {
+    setSyncedOpenState({ isOpen, initialMessage });
     if (isOpen) {
       setForm((prev) => ({ ...prev, message: initialMessage }));
     }
-  }, [isOpen, initialMessage]);
+  }
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -173,7 +185,15 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
 
           {/* Cột phải: logo + nội dung + form */}
           <div className={styles.panel}>
-            <img src={logo} alt="Palm River" className={styles.panelLogo} />
+            <img
+              src={logo}
+              srcSet={`${logo240} 240w, ${logo} 612w`}
+              sizes="140px"
+              width="612"
+              height="286"
+              alt="Palm River"
+              className={styles.panelLogo}
+            />
 
             <h2 className={styles.title}>
               Nhận bảng giá &amp; chính sách ưu đãi mới nhất Palm River
@@ -236,6 +256,8 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                   <img
                     src={shieldIcon}
                     alt=""
+                    width="18"
+                    height="18"
                     className={styles.guaranteeIcon}
                   />
                   Tuyệt đối <strong>bảo mật</strong> thông tin cá nhân.
@@ -244,6 +266,8 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                   <img
                     src={headsetIcon}
                     alt=""
+                    width="18"
+                    height="18"
                     className={styles.guaranteeIcon}
                   />
                   <strong>Giải đáp mọi thắc mắc</strong> của khách hàng.

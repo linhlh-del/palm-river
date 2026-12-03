@@ -15,9 +15,12 @@ export default function ScrollDownButton({
   }, [visibleUntil]);
 
   useEffect(() => {
-    handleScroll();
+    const raf = window.scrollY > 0 ? requestAnimationFrame(handleScroll) : null;
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [handleScroll]);
 
   /* ── Click: cuộn tới target hoặc +1 viewport ── */
@@ -50,13 +53,17 @@ export default function ScrollDownButton({
           <img
             src={arrowImg}
             alt=""
+            width="36"
+            height="36"
             className={styles.imgBack}
             draggable={false}
           />
           {/* Ảnh chính phía trước */}
           <img
             src={arrowImg}
-            alt="Cuộn xuống"
+            alt=""
+            width="36"
+            height="36"
             className={styles.imgFront}
             draggable={false}
           />

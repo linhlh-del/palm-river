@@ -82,7 +82,7 @@ export default function CSBH() {
       setTimeout(() => {
         navigate("/thank-you");
       }, 1000);
-    } catch (error) {
+    } catch {
       toast.error("Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setLoading(false);

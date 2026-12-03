@@ -4,7 +4,6 @@ import { cmsSetting } from "../../cms/content";
 const PHONE_HREF = cmsSetting('site.contact.hotlineHref', 'tel:0877191940');
 const PHONE_DISPLAY = cmsSetting('site.contact.hotline', '0877 191 940');
 const ZALO_URL = cmsSetting('site.contact.zaloUrl', 'https://zalo.me/1717736678695240623');
-const PRICE_URL = "/bang-gia"; // TODO: đổi thành link Bảng Giá thực tế
 
 import zaloLogo from "../../assets/images/logo-zalo.webp";
 
@@ -98,7 +97,7 @@ export default function FloatingButtons({ onOpenModal }) {
           aria-hidden="true"
         />
         <span className={styles.fb__icon}>
-          <img src={zaloLogo} alt="Zalo" className={styles.fb__logoImg} />
+          <img src={zaloLogo} alt="" width="48" height="48" className={styles.fb__logoImg} />
         </span>
         <span className={styles.fb__label}>Chat Zalo</span>
       </a>

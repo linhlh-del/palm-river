@@ -1,12 +1,12 @@
 .section-position {
   /* background: #f8f2eb; */
-  background-image: url("../../assets/images/bg-web.jpg");
+  background-image: url("../../assets/images/bg-web.webp");
 }
 
 /* HEADER */
 .vitri-header {
   /* background: #343f21; */
-  background-image: url("../../assets/images/bg-web.jpg");
+  background-image: url("../../assets/images/bg-web.webp");
   padding: 40px 0;
   color: white;
   display: flex;
@@ -100,7 +100,7 @@
   text-align: justify;
 }
 .cards-wrap {
-  background-image: url("../../assets/images/bg-web.jpg");
+  background-image: url("../../assets/images/bg-web.webp");
   /* padding: 0 20px; */
 }
 /* CARD SECTION - dark theme giống ảnh mẫu */
@@ -108,7 +108,7 @@
   max-width: 1577px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background-image: url("../../assets/images/bg-web.jpg");
+  background-image: url("../../assets/images/bg-web.webp");
   border: 1px solid rgba(210, 181, 124, 0.35);
 }
 
@@ -223,7 +223,7 @@
 
 /* IMAGE */
 .vitri-container {
-  background-image: url("../../assets/images/bg-web.jpg");
+  background-image: url("../../assets/images/bg-web.webp");
 }
 .vitri-image {
   max-width: 1617px;

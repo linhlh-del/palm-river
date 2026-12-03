@@ -75,7 +75,7 @@
   position: relative;
   aspect-ratio: 1680 / 900;
   overflow: hidden; /* bắt buộc — clip nội dung khi Panzoom scale to lên */
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -104,10 +104,7 @@
   /* animation-delay riêng cho từng vùng được set inline trong JSX (idx * 0.45s)
      -> tạo cảm giác sáng lan lần lượt qua từng vùng thay vì nhấp nháy đồng loạt */
   animation: areaWave 2.4s ease-in-out infinite;
-  filter: drop-shadow(0 0 0 rgba(210, 255, 85, 0));
-  will-change:
-    opacity, filter; /* gợi ý browser tạo layer riêng, đỡ lag khi
-                                    filter (drop-shadow/blur) animate liên tục */
+  will-change: opacity;
 }
 
 .amen_site .map-amen svg g path:nth-child(2) {
@@ -129,12 +126,9 @@
   0%,
   100% {
     opacity: 0.25;
-    filter: drop-shadow(0 0 0 rgba(210, 255, 85, 0));
   }
   50% {
     opacity: 1;
-    filter: drop-shadow(0 0 16px rgba(210, 255, 85, 0.9))
-      drop-shadow(0 0 32px rgba(210, 255, 85, 0.55));
   }
 }
 
@@ -160,7 +154,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   border: 1px solid #d2b57c;
   color: #d2b57c;
   display: flex;
@@ -185,7 +179,7 @@
   bottom: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   border: 1px solid #d2b57c;
   padding: 10px 14px;
   min-width: 140px;
@@ -781,7 +775,7 @@
   padding: 28px 24px;
   border: 1px solid rgba(201, 161, 90, 0.35);
   border-radius: 14px;
-  background: #0b2a3d url(../../assets/images/bg-web.jpg) center / cover;
+  background: #0b2a3d url(../../assets/images/bg-web.webp) center / cover;
   color: #fff;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
 }

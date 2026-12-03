@@ -12,7 +12,7 @@
   --font-display: "DVNBeaufort-Regular", sans-serif;
 
   --font-body: "BeVietnamPro-Light", sans-serif;
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   /* background: var(--ivory); */
   color: var(--forest);
   font-family: var(--font-body);
@@ -179,7 +179,7 @@
   flex: 0 0 auto;
   width: min(420px, 82vw);
   scroll-snap-align: start;
-  background-image: url(../../assets/images/bg-web.jpg);
+  background-image: url(../../assets/images/bg-web.webp);
   border: 1px solid var(--gold-line);
   border-right-width: 2px;
   display: flex;

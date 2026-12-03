@@ -6,6 +6,8 @@ import { PALM_RIVER_BUILDINGS } from "./PalmRiverBuildingsData.js";
 import MatBangTang from "../MatBang/MatBangTang";
 import PopUp from "../PopUp/PopUp"; // ⚠️ sửa lại path nếu khác trong project của bạn
 import mapImage from "../../assets/images/map.webp";
+import mapImage800 from "../../assets/images/map-800.webp";
+import mapImage1600 from "../../assets/images/map-1600.webp";
 import chevronDown from "../../assets/images/chevron-down.png";
 import { useTienIchMap, ROOFTOPS, getPolygonBBox } from "./useTienIchMap.js";
 import "./TienIch.css";
@@ -372,14 +374,28 @@ export default function TienIch() {
           </svg>
 
           {/* ================= ẢNH NỀN BẢN ĐỒ ================= */}
-          <img
-            src={cmsImage('amenities.map', mapImage)}
-            className="img-fluid"
-            alt="Sơ đồ tiện ích Palm City"
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-          />
+          {(() => {
+            const amenitiesSrc = cmsImage('amenities.map', mapImage);
+            const isZoomed = Boolean(isZoomedToPalmRiver || zoomedBuildingId);
+            const amenitiesSrcSet =
+              amenitiesSrc === mapImage && !isZoomed
+                ? `${mapImage800} 800w, ${mapImage1600} 1600w, ${mapImage} 2400w`
+                : undefined;
+            return (
+              <img
+                src={amenitiesSrc}
+                srcSet={amenitiesSrcSet}
+                sizes={amenitiesSrcSet ? "(max-width: 991px) 100vw, 68vw" : undefined}
+                width="2400"
+                height="1286"
+                className="img-fluid"
+                alt="Sơ đồ tiện ích Palm City"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+            );
+          })()}
 
           {/* ================= ĐIỂM GHIM ================= */}
           {POINTS.map((point) => (
@@ -494,6 +510,8 @@ export default function TienIch() {
                     <img
                       src={chevronDown}
                       alt=""
+                      width="16"
+                      height="16"
                       className={`chevron-icon ${isExpanded ? "is-open" : ""}`}
                     />
                   </button>

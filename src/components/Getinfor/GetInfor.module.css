@@ -1,6 +1,6 @@
 .wrapperContainer {
   border-top: 1px solid var(--pn-line, rgba(233, 231, 221, 0.18));
-  background-image: url("../../assets/images/bg-web.jpg");
+  background-image: url("../../assets/images/bg-web.webp");
 }
 
 .wrapper {

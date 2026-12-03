@@ -9,6 +9,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, root, ""), ...process.env };
   const supabaseUrl = (env.CMS_SUPABASE_URL || env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
+  const apiBase = (env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
   return {
     base: "/",
@@ -18,6 +19,16 @@ export default defineConfig(({ mode }) => {
         env.VITE_CMS_COLLECT_URL || (supabaseUrl ? `${supabaseUrl}/functions/v1/collect` : ""),
       ),
     },
+    server: apiBase
+      ? {
+          proxy: {
+            "/api": {
+              target: apiBase,
+              changeOrigin: true,
+            },
+          },
+        }
+      : undefined,
     plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   };
 });

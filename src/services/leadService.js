@@ -59,6 +59,8 @@ export async function submitLead(leadData) {
 
         // Full URL user đang đứng khi vào site lần đầu (first-touch) - dùng để tracking nguồn
         source_url: tracking.sourceUrl,
+        page_url: typeof window !== "undefined" ? window.location.href : null,
+        referrer: typeof document !== "undefined" ? document.referrer || null : null,
 
         // 5 UTM
         utm_source: tracking.utm_source || null,

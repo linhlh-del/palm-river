@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { captureTrackingData, captureClickIds } from "./utils/leadTracking";
 import { initGtmEvents } from "./utils/gtm";
 import { initTracker } from "./utils/tracker";
-import { initCmsTracker, cmsPageView } from './cms/tracker';
+import { initCmsTracker, cmsPageView } from "./cms/tracker";
 import { BrowserRouter } from "react-router-dom";
 import "./styles/variables.css";
 import "./index.css";
@@ -16,16 +16,26 @@ try {
 } catch {
   /* storage bị chặn */
 }
-// dataLayer cho GTM: click_call / click_zalo / form_start / section_view / web_vitals
-initGtmEvents();
 
-createRoot(document.getElementById("root")).render(
+const rootEl = document.getElementById("root");
+const app = (
   <StrictMode>
     <BrowserRouter>
       <App />
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 );
+
+const normPath = window.location.pathname.replace(/\/+$/, "") || "/";
+if (rootEl.hasChildNodes() && rootEl.dataset.prerenderedPath === normPath) {
+  hydrateRoot(rootEl, app);
+} else {
+  rootEl.innerHTML = "";
+  createRoot(rootEl).render(app);
+}
+
+// dataLayer cho GTM: khởi tạo ngay sau hydrate để không làm lệch thuộc tính DOM trước hydrate
+initGtmEvents();
 
 // Tracker analytics: khởi tạo 1 lần SAU khi trang đã render, lúc trình duyệt rảnh
 // (không nằm trong đường dẫn tới First Contentful Paint). Lỗi tracker không bao giờ làm hỏng trang.

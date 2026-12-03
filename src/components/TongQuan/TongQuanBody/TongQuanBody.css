@@ -108,12 +108,12 @@ img {
   display: block;
 }
 
-/* BẢNG THÔNG SỐ — nền bg-web.jpg, "nổi khối" bằng shadow, khung kẻ ô vàng */
+/* BẢNG THÔNG SỐ — nền bg-web.webp, "nổi khối" bằng shadow, khung kẻ ô vàng */
 .overview-stats-box {
   position: relative;
   z-index: 2;
   margin-top: 24px;
-  background-image: url("../../../assets/images/bg-web.jpg");
+  background-image: url("../../../assets/images/bg-web.webp");
   background-size: cover;
   background-position: center;
   border-radius: 12px;
