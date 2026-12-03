@@ -1,12 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import mapPoster from "../../assets/images/amen-map-4.jpg"; // ảnh tĩnh, hiện trước khi gif load xong
-// GIF 3,5 MB đã đổi sang video (review C1/C5): MP4 ~180 KB, WebM ~350 KB
-import mapMp4 from "../../assets/images/mapgif.mp4";
-import mapWebm from "../../assets/images/mapgif.webm";
+import mapGif from "../../assets/images/mapgif.gif";
+import mapGifReducedMotion from "../../assets/images/mapgif-reduced-motion.webp";
 import mapPin from "../../assets/images/map-pin.webp"; // đổi tên file theo đúng ảnh pin của bạn
-// Bản nhỏ cho mobile (scripts/make-responsive-images.py)
-import mapPoster800 from "../../assets/images/amen-map-4-800.webp";
-import mapPoster1600 from "../../assets/images/amen-map-4-1600.webp";
 import mapPin800 from "../../assets/images/map-pin-800.webp";
 import mapPin1600 from "../../assets/images/map-pin-1600.webp";
 
@@ -46,34 +41,18 @@ export default function MapPrimeLocation() {
 
   return (
     <div className="map-prime-location" ref={wrapRef}>
-      {/* Ảnh tĩnh fallback - luôn nằm dưới, mờ dần khi gif đã load */}
-      <img
-        src={mapPoster}
-        srcSet={`${mapPoster800} 800w, ${mapPoster1600} 1600w, ${mapPoster} 2400w`}
-        sizes={MAP_SIZES}
-        className={`img-fluid map-poster ${gifLoaded ? "is-hidden" : ""}`}
-        alt="Bản đồ vị trí Palm City, TP. Thủ Đức"
-        loading="lazy"
-        decoding="async"
-        width="2400"
-        height="1286"
-      />
-
       {/* Bản đồ động */}
-      {!reduceMotion && inView && (
-        <video
+      {(reduceMotion || inView) && (
+        <img
+          src={reduceMotion ? mapGifReducedMotion : mapGif}
           className={`img-fluid map-gif ${gifLoaded ? "is-visible" : ""}`}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-label="Bản đồ động vị trí Palm City"
-          onLoadedData={() => setGifLoaded(true)}
-        >
-          <source src={mapWebm} type="video/webm" />
-          <source src={mapMp4} type="video/mp4" />
-        </video>
+          alt="Bản đồ vị trí Palm City, TP. Thủ Đức"
+          loading="lazy"
+          decoding="async"
+          width="2018"
+          height="1009"
+          onLoad={() => setGifLoaded(true)}
+        />
       )}
 
       {/* Ghim vị trí */}

@@ -12,7 +12,6 @@ QUALITY = 78
 
 # ảnh lẻ: đường dẫn -> các bề rộng cần tạo
 SINGLE = {
-    "amen-map-4.jpg": [800, 1600],
     "map-pin.webp": [800, 1600],
     "tongquanbody.jpg": [800],
     "palm-city-hero.webp": [640],

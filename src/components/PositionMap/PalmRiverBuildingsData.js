@@ -7,7 +7,7 @@
 // - `mapPosition`: vị trí đặt ảnh mặt bằng tầng (floor-plan overlay) ĐÈ
 //   LÊN sân thượng của toà, tính theo hệ toạ độ 1680x900 (giống `d`).
 //   x/y = góc trên-trái, width/height = kích thước hiển thị trên map.
-//   Đo bằng cách xác định bbox của "nóc" toà nhà trên ảnh amen-map-4.jpg.
+//   Đo bằng cách xác định bbox của "nóc" toà nhà trên ảnh bản đồ tổng thể gốc.
 //
 // - `viewBox`: kích thước pixel GỐC của ảnh mặt bằng đã cắt riêng cho toà
 //   này (ảnh floorImage). Toạ độ `points` của từng zone bên dưới phải
