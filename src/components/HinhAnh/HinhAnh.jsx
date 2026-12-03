@@ -88,8 +88,10 @@ export default function HinhAnh({ onOpenModal }) {
                   )}
                   <img
                     src={currentItem.src}
+                    srcSet={currentItem.srcSet}
+                    sizes="(max-width: 991px) 100vw, 70vw"
                     alt={currentItem.alt}
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     className={`tinb-img ${
                       loadedImages.has(currentItem.src) ? "is-loaded" : ""
@@ -138,6 +140,8 @@ export default function HinhAnh({ onOpenModal }) {
               )}
               <img
                 src={item.src}
+                srcSet={item.srcSet}
+                sizes="(max-width: 991px) 50vw, 25vw"
                 alt={item.alt}
                 loading="lazy"
                 decoding="async"

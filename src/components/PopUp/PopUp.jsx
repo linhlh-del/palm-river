@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./PopUp.module.css";
-import logo from "../../assets/images/logo.png";
+import logo from "../../assets/images/logo-612.webp"; // WebP 37 KB (PNG gốc 114 KB)
 import projectImage from "../../assets/images/popup.jpg";
 import shieldIcon from "../../assets/images/shield-half.png";
 import headsetIcon from "../../assets/images/headset.png";

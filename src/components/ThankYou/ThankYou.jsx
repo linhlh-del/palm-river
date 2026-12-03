@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./ThankYou.module.css";
-import logo from "../../assets/images/logo.png";
+import logo from "../../assets/images/logo-612.webp"; // WebP 37 KB (PNG gốc 114 KB)
 
 export default function ThankYou() {
   const navigate = useNavigate();

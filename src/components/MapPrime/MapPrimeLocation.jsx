@@ -4,6 +4,13 @@ import mapPoster from "../../assets/images/amen-map-4.jpg"; // ảnh tĩnh, hi�
 import mapMp4 from "../../assets/images/mapgif.mp4";
 import mapWebm from "../../assets/images/mapgif.webm";
 import mapPin from "../../assets/images/map-pin.webp"; // đổi tên file theo đúng ảnh pin của bạn
+// Bản nhỏ cho mobile (scripts/make-responsive-images.py)
+import mapPoster800 from "../../assets/images/amen-map-4-800.webp";
+import mapPoster1600 from "../../assets/images/amen-map-4-1600.webp";
+import mapPin800 from "../../assets/images/map-pin-800.webp";
+import mapPin1600 from "../../assets/images/map-pin-1600.webp";
+
+const MAP_SIZES = "(max-width: 991px) 100vw, 60vw";
 import "./MapPrimeLocation.css";
 
 // Thay link Google Maps thật của dự án vào đây
@@ -42,6 +49,8 @@ export default function MapPrimeLocation() {
       {/* Ảnh tĩnh fallback - luôn nằm dưới, mờ dần khi gif đã load */}
       <img
         src={mapPoster}
+        srcSet={`${mapPoster800} 800w, ${mapPoster1600} 1600w, ${mapPoster} 2400w`}
+        sizes={MAP_SIZES}
         className={`img-fluid map-poster ${gifLoaded ? "is-hidden" : ""}`}
         alt="Bản đồ vị trí Palm City, TP. Thủ Đức"
         loading="lazy"
@@ -70,6 +79,8 @@ export default function MapPrimeLocation() {
       {/* Ghim vị trí */}
       <img
         src={mapPin}
+        srcSet={`${mapPin800} 800w, ${mapPin1600} 1600w, ${mapPin} 2018w`}
+        sizes={MAP_SIZES}
         className="layer-location"
         alt="Ghim vị trí dự án Palm River"
         loading="lazy"

@@ -1,32 +1,31 @@
-import { Fragment, useState, useEffect } from "react";
+import { Suspense, lazy, useState, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Headers from "./components/Header/Header.jsx";
 import "./App.css";
 import Hero from "./components/Hero/Hero.jsx";
 import TongQuan from "./components/TongQuan/TongQuan.jsx";
 import Position from "./components/Position/Position.jsx";
-import MatbangTang from "./components/MatBang/MatBangTang.jsx";
 import { MOBILE_CROP } from "./components/MatBang/data.js";
 import GetInfor from "./components/Getinfor/GetInfor.jsx";
-import CanHo from "./components/CanHo/CanHo.jsx";
-import Chinhsachuudai from "./components/ChinhSachUuDai/ChinhSachUuDai.jsx";
-import CSBH from "./components/CSBH/CSBH.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 // import PositionMap from "./components/PositionMap/PositionMap.jsx";
 import FloatingButtons from "./components/FloatingButtons/FloatingButtons.jsx";
 import PopUp from "./components/PopUp/PopUp.jsx";
 import ScrollDownButton from "./components/ScrollDown/Scrolldownbutton.jsx";
-import ThankYou from "./components/ThankYou/ThankYou.jsx";
-import TongThe from "./components/TongThe/TongThe.jsx";
-import TienIch from "./components/PositionMap/TienIch.jsx";
-import HinhAnh from "./components/HinhAnh/HinhAnh.jsx";
-import News from "./components/News/News.jsx";
-import NewsPage from "./components/News/NewsPage/NewsPage.jsx";
-import NewsDetailPage from "./components/News/NewsDetailPage/NewsDetailPage.jsx";
+// Tách JS (PageSpeed 03/12/2026): section dưới màn hình đầu và các trang phụ tải thành chunk
+// riêng → JS cần chạy trước lần vẽ đầu nhỏ hơn. Section vẫn render ngay sau khi chunk về.
+const TongThe = lazy(() => import("./components/TongThe/TongThe.jsx"));
+const MatbangTang = lazy(() => import("./components/MatBang/MatBangTang.jsx"));
+const TienIch = lazy(() => import("./components/PositionMap/TienIch.jsx"));
+const HinhAnh = lazy(() => import("./components/HinhAnh/HinhAnh.jsx"));
+const News = lazy(() => import("./components/News/News.jsx"));
+const NewsPage = lazy(() => import("./components/News/NewsPage/NewsPage.jsx"));
+const NewsDetailPage = lazy(() => import("./components/News/NewsDetailPage/NewsDetailPage.jsx"));
+const ThankYou = lazy(() => import("./components/ThankYou/ThankYou.jsx"));
 import Layout from "./components/Layout/Layout.jsx";
 import useRouteTracking from "./utils/useRouteTracking.js";
 import { trackPopupOpen } from "./utils/gtm.js";
-import NotFound from "./components/NotFound/NotFound.jsx";
+const NotFound = lazy(() => import("./components/NotFound/NotFound.jsx"));
 import { orderSections, cmsSeo } from "./cms/content.js";
 import { buildCmsSchema } from './cms/schema.js';
 import { cmsPageView } from './cms/tracker';
@@ -92,7 +91,13 @@ function HomePage({ onOpenModal }) {
     <>
       <FloatingButtons onOpenModal={onOpenModal} />
       <Headers onOpenModal={onOpenModal} />
-      {orderSections(sections).map((section) => <Fragment key={section.id}>{section.node}</Fragment>)}
+      {/* Suspense riêng từng section: Hero / Tổng quan không phải chờ chunk của section bên dưới */}
+      {/* <main>: landmark chính cho trình đọc màn hình (Accessibility "landmark-one-main") */}
+      <main>
+        {orderSections(sections).map((section) => (
+          <Suspense key={section.id} fallback={null}>{section.node}</Suspense>
+        ))}
+      </main>
       {/* <MatbangTang /> */}
       {/* <CanHo onOpenModal={onOpenModal} /> */}
       {/* <GetInfor /> */}
@@ -120,6 +125,7 @@ function App() {
     <>
       <CmsRouteTracking />
       <CmsRouteSeo />
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<HomePage onOpenModal={openModal} />} />
         <Route path="/tin-tuc" element={<NewsPage />} />
@@ -131,6 +137,7 @@ function App() {
         {/* Soft 404 (S3): URL lạ không render trang chủ nữa, trang 404 có noindex */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       <PopUp isOpen={showModal} onClose={closeModal} />
     </>
   );

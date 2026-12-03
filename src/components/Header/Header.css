@@ -1,5 +1,4 @@
 /* Header.css */
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap");
 /* ════════════════════════════════════════
    HEADER BAR
 ════════════════════════════════════════ */
@@ -84,7 +83,7 @@
   /* background: #ff6700; */
   background: #d2b57c;
   font-family: "DVNBeaufort-Regular", sans-serif;
-  color: #fff;
+  color: #07443b; /* tương phản ≥ 4.5:1 trên nền vàng #d2b57c (PageSpeed 03/12/2026) */
   border: none;
   padding: 0.5rem 2rem;
   border-radius: 4px;

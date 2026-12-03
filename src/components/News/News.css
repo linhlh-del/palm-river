@@ -215,7 +215,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: #07443b; /* tương phản ≥ 4.5:1 trên nền vàng #d2b57c (PageSpeed 03/12/2026) */
   background: var(--forest);
 }
 

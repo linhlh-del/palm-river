@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import styles from "../ThankYou/ThankYou.module.css";
-import logo from "../../assets/images/logo.png";
+import logo from "../../assets/images/logo-612.webp"; // WebP 37 KB (PNG gốc 114 KB)
 
 // Trang 404 cho URL không tồn tại (review S3 – soft 404).
 // Đặt noindex khi render để Google không index URL lạ như bản sao trang chủ.

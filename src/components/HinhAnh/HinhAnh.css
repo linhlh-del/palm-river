@@ -129,7 +129,7 @@
 
 .tinb-filter-btn.active {
   background: var(--secondary-color, #d2b57c);
-  color: #e0edc9;
+  color: #07443b; /* tương phản ≥ 4.5:1 trên nền vàng #d2b57c (PageSpeed 03/12/2026) */
   border-color: var(--secondary-color, #d2b57c);
   box-shadow: 0 5px 15px rgba(212, 175, 55, 0.35);
 }
@@ -453,7 +453,7 @@
 
 .tinb-btn-primary {
   background: var(--secondary-color, #d2b57c);
-  color: #e0edc9;
+  color: #07443b; /* tương phản ≥ 4.5:1 trên nền vàng #d2b57c (PageSpeed 03/12/2026) */
 }
 
 .tinb-btn-primary:hover {

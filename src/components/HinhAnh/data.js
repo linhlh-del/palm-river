@@ -22,7 +22,7 @@ export const FILTERS = [
   { key: "others", label: "Khác" },
 ];
 
-export const GALLERY_ITEMS = [
+const RAW_GALLERY_ITEMS = [
   // ==========================
   // CẢNH QUAN
   // ==========================
@@ -336,3 +336,16 @@ export const GALLERY_ITEMS = [
 
   //
 ];
+
+// Bản 640px / 1024px (scripts/make-responsive-images.py) cho mobile — PageSpeed 03/12/2026.
+// Ảnh gốc rộng 1360–1600px; trình duyệt chọn bản vừa khung hiển thị.
+const srcSetOf = (src) => {
+  const key = Object.keys(imageModules).find((k) => imageModules[k]?.default === src);
+  const variant = (w) => key && imageModules[key.replace(/\.webp$/, `-${w}.webp`)]?.default;
+  const small = variant(640);
+  if (!small) return undefined;
+  const medium = variant(1024);
+  return [`${small} 640w`, medium && `${medium} 1024w`, `${src} 1600w`].filter(Boolean).join(", ");
+};
+
+export const GALLERY_ITEMS = RAW_GALLERY_ITEMS.map((item) => ({ ...item, srcSet: srcSetOf(item.src) }));

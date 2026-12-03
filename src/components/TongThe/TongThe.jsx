@@ -1,6 +1,9 @@
 import "./TongThe.css";
 import { useState } from "react";
 import matBangImg from "../../assets/images/masterplan.jpg";
+import matBangImg800 from "../../assets/images/masterplan-800.webp";
+import matBangImg1600 from "../../assets/images/masterplan-1600.webp";
+import { pickBg } from "../../utils/responsiveBg";
 import arrowImg from "../../assets/images/arrow-icon.png";
 import { BUILDINGS } from "./data";
 import { cmsText, cmsImage } from "../../cms/content";
@@ -64,7 +67,7 @@ export default function TongThe() {
       <div
         className="mb__image-block"
         style={{
-          backgroundImage: `url(${cmsImage('masterplan.image', matBangImg)})`,
+          backgroundImage: `url(${cmsImage('masterplan.image', pickBg([[768, matBangImg800], [1280, matBangImg1600], [Infinity, matBangImg]]))})`,
         }}
       >
         <div className="mb__buildings">

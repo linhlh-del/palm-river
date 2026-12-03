@@ -1,6 +1,7 @@
 import React from "react";
 import "./TongQuanBody.css";
 import imgbanner from "../../../assets/images/tongquanbody.jpg";
+import imgbanner800 from "../../../assets/images/tongquanbody-800.webp";
 import { cmsText, cmsImage } from "../../../cms/content";
 import { COPY } from "../../../cms/copy";
 /**
@@ -10,6 +11,7 @@ import { COPY } from "../../../cms/copy";
  * bg-web.jpg, viền vàng) đặt đè lên phần dưới ảnh giống layout Monrei mẫu.
  */
 const TongQuanBody = () => {
+  const overviewSrc = cmsImage('overview.image', imgbanner);
   const overviewData = [
     { label: "Tên dự án", value: "Palm River" },
     { label: "Thuộc", value: "Palm City" },
@@ -72,7 +74,9 @@ const TongQuanBody = () => {
 
         <div className="image-content">
           <img
-            src={cmsImage('overview.image', imgbanner)}
+            src={overviewSrc}
+            srcSet={overviewSrc === imgbanner ? `${imgbanner800} 800w, ${imgbanner} 1600w` : undefined}
+            sizes="(max-width: 991px) 100vw, 50vw"
             alt="Phối cảnh tổng quan dự án Palm River, Palm City"
             className="content-img"
             loading="lazy"
