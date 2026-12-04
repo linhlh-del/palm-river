@@ -249,16 +249,19 @@
 .ndp__figure-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: linear-gradient(135deg, #2a3a24, #17210f);
   border: 1px solid var(--pc-line);
 }
 
+.ndp__figure-frame[data-broken="true"] {
+  aspect-ratio: 16 / 9;
+}
+
 .ndp__figure-frame img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 .ndp__figure-frame[data-broken="true"] img {
   display: none;
