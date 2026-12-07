@@ -29,6 +29,8 @@ export function buildCmsSchema(project, leadEndpoint = '') {
       { key: 'site.contact.hotline', label: 'Hotline hiển thị', default: '0934 483 138' },
       { key: 'site.contact.hotlineHref', label: 'Liên kết gọi (tel:)', default: 'tel:0934483138' },
       { key: 'site.contact.zaloUrl', label: 'Liên kết Zalo', default: 'https://zalo.me/1717736678695240623' },
+      { key: 'lead.reverIntakeUrl', label: 'Rever Lead Intake URL (để trống = dùng .env)', default: 'https://my-stag.rever.vn/api/lead-distribution/public/lead/intake' },
+      { key: 'lead.reverIntakeKey', label: 'Rever Lead Intake Key (ld_pk_...)', default: 'ld_pk_live_b20606e16f2d90269782d7be' },
     ],
     lead: { defaultEndpoint: leadEndpoint },
   };

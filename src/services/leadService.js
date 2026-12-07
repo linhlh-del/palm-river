@@ -1,16 +1,225 @@
 // src/services/leadService.js
-// Gửi lead (form liên hệ) tới Cloudflare Worker (lead-webhook-worker),
-// Worker sẽ forward dữ liệu sang Google Sheet (Apps Script webhook) đứng phía sau.
+// Gửi lead (form liên hệ) song song tới:
+// 1. Cloudflare Worker (lead-webhook-worker) → Google Sheet & CMS
+// 2. Rever Lead Intake API (/api/lead-distribution/public/lead/intake)
 
-import { cmsLeadEndpoint } from '../cms/content';
-import { cmsTrack } from '../cms/tracker';
-const LEAD_WEBHOOK_URL = cmsLeadEndpoint || import.meta.env.VITE_LEAD_WEBHOOK_URL;
+import { cmsLeadEndpoint, cmsSetting } from "../cms/content";
+import { cmsTrack } from "../cms/tracker";
 import { getTrackingData, getClickIds } from "../utils/leadTracking";
 import { pushGenerateLead } from "../utils/gtm";
 import { track, getTrackingIds } from "../utils/tracker";
 
+const LEAD_WEBHOOK_URL =
+  cmsLeadEndpoint || import.meta.env.VITE_LEAD_WEBHOOK_URL;
+
+const DEFAULT_REVER_INTAKE_URL =
+  "https://my-stag.rever.vn/api/lead-distribution/public/lead/intake";
+const DEFAULT_REVER_INTAKE_KEY = "ld_pk_live_b20606e16f2d90269782d7be";
+const REVER_INTAKE_TIMEOUT_MS = 8000;
+
+function toStr(val) {
+  return val == null ? "" : String(val).trim();
+}
+
+function normalizePhoneForRever(raw) {
+  let d = toStr(raw).replace(/[^\d+]/g, "");
+  if (d.startsWith("+84")) d = "0" + d.slice(3);
+  else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2);
+  const digits = d.replace(/\D/g, "");
+  return digits || toStr(raw);
+}
+
 /**
- * Gửi thông tin lead từ form (PopUp, GetInfor, CSBH...) lên Cloudflare Worker.
+ * Chuyển toàn bộ payload gửi về Worker sang format chuẩn của Rever Lead Intake API.
+ * Tất cả các trường (14 cột Sheet + click IDs + tracking IDs) đều được giữ đủ dạng string trong custom_fields.
+ */
+function buildReverIntakePayload(workerPayload) {
+  const phone = normalizePhoneForRever(workerPayload.phone);
+  const firstName = toStr(workerPayload.name);
+  const email = toStr(workerPayload.email);
+  const need = toStr(workerPayload.apartment_types);
+  const message = toStr(workerPayload.message);
+  const formType = toStr(workerPayload.form_type);
+  const submittedAt = toStr(workerPayload.submitted_at);
+  const sourceText =
+    toStr(workerPayload.source) ||
+    (formType ? `Palm River - ${formType}` : "Palm River");
+
+  const customFields = {
+    timestamp: submittedAt,
+    name: firstName,
+    phonenumber: phone,
+    email,
+    need,
+    apartment_types: need,
+    message,
+    form_type: formType,
+    source_url: toStr(workerPayload.source_url),
+    page_url: toStr(workerPayload.page_url),
+    referrer: toStr(workerPayload.referrer),
+    utm_source: toStr(workerPayload.utm_source),
+    utm_campaign: toStr(workerPayload.utm_campaign),
+    utm_medium: toStr(workerPayload.utm_medium),
+    utm_content: toStr(workerPayload.utm_content),
+    utm_term: toStr(workerPayload.utm_term),
+    submitted_at: submittedAt,
+  };
+
+  for (const [key, rawVal] of Object.entries(workerPayload)) {
+    if (
+      !(key in customFields) &&
+      key !== "phone" &&
+      rawVal != null &&
+      toStr(rawVal) !== ""
+    ) {
+      customFields[key] = toStr(rawVal);
+    }
+  }
+
+  const payload = {
+    phone,
+    first_name: firstName,
+    source: sourceText,
+    custom_fields: customFields,
+  };
+
+  if (email) payload.email = email;
+  if (formType) payload.tags = [formType];
+  if (need) {
+    payload.nhu_cau = message ? `${need} | ${message}` : need;
+  } else if (message) {
+    payload.nhu_cau = message;
+  }
+
+  return payload;
+}
+
+async function sendToWorker(workerPayload) {
+  if (!LEAD_WEBHOOK_URL) {
+    return { skipped: true, ok: false };
+  }
+
+  try {
+    const response = await fetch(LEAD_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(workerPayload),
+    });
+
+    if (!response.ok) {
+      let errorMessage = "Gửi thông tin thất bại. Vui lòng thử lại.";
+      try {
+        const data = await response.json();
+        console.error("Webhook lỗi:", data);
+        if (data?.error) errorMessage = data.error;
+      } catch {
+        // response không phải JSON, giữ nguyên message mặc định
+      }
+      return { ok: false, errorMessage };
+    }
+
+    let leadId = null;
+    try {
+      const data = await response.clone().json();
+      leadId = data?.id ?? data?.lead_id ?? data?.leadId ?? null;
+    } catch {
+      // webhook không trả JSON - dùng UUID
+    }
+
+    return { ok: true, leadId };
+  } catch (err) {
+    console.error("submitLead network error:", err);
+    return {
+      ok: false,
+      errorMessage:
+        "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+    };
+  }
+}
+
+function resolveReverIntakeConfig() {
+  const intakeUrl =
+    toStr(cmsSetting("lead.reverIntakeUrl", "")) ||
+    toStr(import.meta.env.VITE_REVER_INTAKE_URL) ||
+    DEFAULT_REVER_INTAKE_URL;
+  const intakeKey =
+    toStr(cmsSetting("lead.reverIntakeKey", "")) ||
+    toStr(import.meta.env.VITE_REVER_INTAKE_KEY) ||
+    DEFAULT_REVER_INTAKE_KEY;
+  return { intakeUrl, intakeKey };
+}
+
+async function sendToReverIntake(workerPayload) {
+  const { intakeUrl, intakeKey } = resolveReverIntakeConfig();
+
+  if (!intakeKey || !intakeUrl) {
+    return { skipped: true, ok: false };
+  }
+
+  const body = JSON.stringify(buildReverIntakePayload(workerPayload));
+  const headers = {
+    "Content-Type": "application/json",
+    "X-Intake-Key": intakeKey,
+  };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REVER_INTAKE_TIMEOUT_MS);
+
+  try {
+    let response;
+    try {
+      response = await fetch(intakeUrl, {
+        method: "POST",
+        headers,
+        body,
+        signal: controller.signal,
+      });
+    } catch (directErr) {
+      // Fallback qua same-origin proxy (Vite dev / Nginx) nếu API Rever chặn CORS preflight cho X-Intake-Key
+      if (directErr?.name === "AbortError" || intakeUrl.startsWith("/")) {
+        throw directErr;
+      }
+      response = await fetch("/__rever_intake", {
+        method: "POST",
+        headers,
+        body,
+        signal: controller.signal,
+      });
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      // response không phải JSON
+    }
+
+    if (!response.ok) {
+      console.error("[Rever Intake] API trả lỗi:", response.status, data);
+      return {
+        ok: false,
+        errorMessage:
+          data?.error_msg || "Gửi thông tin thất bại. Vui lòng thử lại.",
+      };
+    }
+
+    return { ok: true, data };
+  } catch (err) {
+    console.error("[Rever Intake] Lỗi kết nối:", err);
+    return {
+      ok: false,
+      errorMessage:
+        "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Gửi thông tin lead từ form (PopUp, GetInfor, CSBH...) song song lên Cloudflare Worker và Rever Lead Intake API.
  * @param {Object} leadData
  * @param {string} leadData.name
  * @param {string} leadData.phone
@@ -22,8 +231,13 @@ import { track, getTrackingIds } from "../utils/tracker";
  * @returns {Promise<{ success: boolean, error?: string }>}
  */
 export async function submitLead(leadData) {
-  if (!LEAD_WEBHOOK_URL) {
-    console.error("VITE_LEAD_WEBHOOK_URL chưa được cấu hình trong .env");
+  const { intakeKey } = resolveReverIntakeConfig();
+  const hasReverKey = Boolean(intakeKey);
+
+  if (!LEAD_WEBHOOK_URL && !hasReverKey) {
+    console.error(
+      "VITE_LEAD_WEBHOOK_URL và VITE_REVER_INTAKE_KEY chưa được cấu hình trong .env",
+    );
     return {
       success: false,
       error: "Cấu hình hệ thống chưa đầy đủ. Vui lòng thử lại sau.",
@@ -32,101 +246,83 @@ export async function submitLead(leadData) {
 
   const tracking = getTrackingData();
   const clickIds = getClickIds();
+  const submittedAt = new Date().toISOString();
 
-  try {
-    const response = await fetch(LEAD_WEBHOOK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        // 3 trường trên form
-        name: leadData.name,
-        phone: leadData.phone,
-        email: leadData.email ?? null,
+  const workerPayload = {
+    // 3 trường trên form
+    name: leadData.name,
+    phone: leadData.phone,
+    email: leadData.email ?? null,
 
-        message: leadData.message ?? null,
-        apartment_types: leadData.apartmentTypes ?? null,
+    message: leadData.message ?? null,
+    apartment_types: leadData.apartmentTypes ?? null,
 
-        // Giữ field cũ để không phá vỡ những nơi đang truyền "source" trực tiếp
-        source: leadData.source ?? null,
+    // Giữ field cũ để không phá vỡ những nơi đang truyền "source" trực tiếp
+    source: leadData.source ?? null,
 
-        // Phân biệt lead đến từ form nào (Popup / GetInfor / CSBH...)
-        form_type: leadData.formType ?? null,
+    // Phân biệt lead đến từ form nào (Popup / GetInfor / CSBH...)
+    form_type: leadData.formType ?? null,
 
-        // Thời điểm submit (client-side)
-        submitted_at: new Date().toISOString(),
+    // Thời điểm submit (client-side)
+    submitted_at: submittedAt,
 
-        // Full URL user đang đứng khi vào site lần đầu (first-touch) - dùng để tracking nguồn
-        source_url: tracking.sourceUrl,
-        page_url: typeof window !== "undefined" ? window.location.href : null,
-        referrer: typeof document !== "undefined" ? document.referrer || null : null,
+    // Full URL user đang đứng khi vào site lần đầu (first-touch) - dùng để tracking nguồn
+    source_url: tracking.sourceUrl,
+    page_url: typeof window !== "undefined" ? window.location.href : null,
+    referrer:
+      typeof document !== "undefined" ? document.referrer || null : null,
 
-        // 5 UTM
-        utm_source: tracking.utm_source || null,
-        utm_campaign: tracking.utm_campaign || null,
-        utm_medium: tracking.utm_medium || null,
-        utm_content: tracking.utm_content || null,
-        utm_term: tracking.utm_term || null,
+    // 5 UTM
+    utm_source: tracking.utm_source || null,
+    utm_campaign: tracking.utm_campaign || null,
+    utm_medium: tracking.utm_medium || null,
+    utm_content: tracking.utm_content || null,
+    utm_term: tracking.utm_term || null,
 
-        // Click ID quảng cáo (lưu 90 ngày) — để import offline conversion / báo ngược nguồn lead
-        gclid: clickIds.gclid,
-        gbraid: clickIds.gbraid,
-        wbraid: clickIds.wbraid,
-        ttclid: clickIds.ttclid,
-        fbclid: clickIds.fbclid,
+    // Click ID quảng cáo (lưu 90 ngày) — để import offline conversion / báo ngược nguồn lead
+    gclid: clickIds.gclid,
+    gbraid: clickIds.gbraid,
+    wbraid: clickIds.wbraid,
+    ttclid: clickIds.ttclid,
+    fbclid: clickIds.fbclid,
 
-        // (Tuỳ chọn) visitor_id/session_id để nối lead <-> hành trình.
-        // Mặc định là {} (không thêm field nào) trừ khi bật VITE_TRACK_ATTACH_IDS=1.
-        ...getTrackingIds(),
-      }),
-    });
+    // (Tuỳ chọn) visitor_id/session_id để nối lead <-> hành trình.
+    // Mặc định là {} (không thêm field nào) trừ khi bật VITE_TRACK_ATTACH_IDS=1.
+    ...getTrackingIds(),
+  };
 
-    if (!response.ok) {
-      // Worker trả lỗi có cấu trúc (vd: thiếu name/phone) -> đọc message nếu có
-      let errorMessage = "Gửi thông tin thất bại. Vui lòng thử lại.";
-      try {
-        const data = await response.json();
-        console.error("Webhook lỗi:", data);
-        if (data?.error) errorMessage = data.error;
-      } catch {
-        // response không phải JSON, giữ nguyên message mặc định
-      }
-      return { success: false, error: errorMessage };
-    }
+  const [workerResult, reverResult] = await Promise.all([
+    sendToWorker(workerPayload),
+    sendToReverIntake(workerPayload),
+  ]);
 
-    // id lead do webhook trả về (nếu có) → transaction_id để Google Ads loại trùng
-    let leadId = null;
-    try {
-      const data = await response.clone().json();
-      leadId = data?.id ?? data?.lead_id ?? data?.leadId ?? null;
-    } catch {
-      // webhook không trả JSON - dùng UUID
-    }
-
-    // dataLayer → GTM → GA4 generate_lead + Google Ads conversion chính (+ Enhanced Conversions)
-    pushGenerateLead({
-      formType: leadData.formType,
-      apartmentTypes: leadData.apartmentTypes,
-      leadSource: tracking.utm_source || channelOf(tracking, clickIds),
-      leadId: leadId != null ? String(leadId) : null,
-      phone: leadData.phone,
-    });
-
-    // Tracker: đúng 1 sự kiện "lead" cho mỗi lần gửi THÀNH CÔNG (chỉ gửi form_type, không PII)
-    track("lead", { label: leadData.formType ?? "unknown" });
-
-    cmsTrack('lead', leadData.formType ?? 'unknown');
-    return { success: true };
-  } catch (err) {
-    // Lỗi mạng (Worker down, mất kết nối...)
-    console.error("submitLead network error:", err);
+  const primaryOk = LEAD_WEBHOOK_URL ? workerResult.ok : reverResult.ok;
+  if (!primaryOk) {
     return {
       success: false,
       error:
-        "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+        workerResult.errorMessage ||
+        reverResult.errorMessage ||
+        "Gửi thông tin thất bại. Vui lòng thử lại.",
     };
   }
+
+  const leadId = workerResult.leadId ?? null;
+
+  // dataLayer → GTM → GA4 generate_lead + Google Ads conversion chính (+ Enhanced Conversions)
+  pushGenerateLead({
+    formType: leadData.formType,
+    apartmentTypes: leadData.apartmentTypes,
+    leadSource: tracking.utm_source || channelOf(tracking, clickIds),
+    leadId: leadId != null ? String(leadId) : null,
+    phone: leadData.phone,
+  });
+
+  // Tracker: đúng 1 sự kiện "lead" cho mỗi lần gửi THÀNH CÔNG (chỉ gửi form_type, không PII)
+  track("lead", { label: leadData.formType ?? "unknown" });
+
+  cmsTrack("lead", leadData.formType ?? "unknown");
+  return { success: true };
 }
 
 // Kênh khi không có utm_source: paid (có click ID) / organic / referral / direct
