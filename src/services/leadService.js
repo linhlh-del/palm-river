@@ -69,7 +69,7 @@ export function buildReverIntakePayload(workerPayload) {
   const sourceText =
     toStr(workerPayload.source) ||
     (formType ? `Palm River - ${formType}` : "Palm River");
-  const sourceData = utmCampaign || utmSource || formType;
+  const sourceData = sourceUrl || toStr(workerPayload.page_url);
 
   const noteLines = [];
   if (message) noteLines.push(`Lời nhắn: ${message}`);
@@ -80,7 +80,6 @@ export function buildReverIntakePayload(workerPayload) {
     noteLines.push(`Thời gian gửi: ${timestamp}`);
   }
   if (utmTerm) noteLines.push(`utm_term: ${utmTerm}`);
-  if (sourceUrl) noteLines.push(`Source URL: ${sourceUrl}`);
   const note = noteLines.join("\n");
 
   const customFields = {
