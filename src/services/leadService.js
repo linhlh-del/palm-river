@@ -29,39 +29,77 @@ function normalizePhoneForRever(raw) {
   return digits || toStr(raw);
 }
 
+function splitVietnameseName(rawName) {
+  const cleaned = toStr(rawName).replace(/\s+/g, " ");
+  if (!cleaned) return { firstName: "", lastName: "" };
+  const parts = cleaned.split(" ");
+  if (parts.length === 1) {
+    return { firstName: parts[0], lastName: "" };
+  }
+  return {
+    firstName: parts[parts.length - 1],
+    lastName: parts.slice(0, -1).join(" "),
+  };
+}
+
 /**
- * Chuyển toàn bộ payload gửi về Worker sang format chuẩn của Rever Lead Intake API.
- * Tất cả các trường (14 cột Sheet + click IDs + tracking IDs) đều được giữ đủ dạng string trong custom_fields.
+ * Chuyển toàn bộ payload gửi về Worker sang format chuẩn của Rever Lead Intake API,
+ * khớp đầy đủ các trường trên form "Cập nhật thông tin liên hệ" của My Rever:
+ * - phone, last_name (Họ và tên đệm), first_name (Tên)
+ * - email, source (Nguồn), source_data (Chi tiết nguồn), note (Ghi chú thêm về lead)
+ * - nhu_cau (Nhu cầu), tags, và custom_fields (utm_source, utm_campaign, utm_medium, utm_content + toàn bộ 14 cột Sheet).
  */
-function buildReverIntakePayload(workerPayload) {
+export function buildReverIntakePayload(workerPayload) {
   const phone = normalizePhoneForRever(workerPayload.phone);
-  const firstName = toStr(workerPayload.name);
+  const fullName = toStr(workerPayload.name).replace(/\s+/g, " ");
+  const { firstName, lastName } = splitVietnameseName(fullName);
   const email = toStr(workerPayload.email);
-  const need = toStr(workerPayload.apartment_types);
+  const need = toStr(workerPayload.apartment_types ?? workerPayload.need);
   const message = toStr(workerPayload.message);
   const formType = toStr(workerPayload.form_type);
   const submittedAt = toStr(workerPayload.submitted_at);
+  const timestamp = toStr(workerPayload.timestamp) || submittedAt;
+  const sourceUrl = toStr(workerPayload.source_url);
+  const utmSource = toStr(workerPayload.utm_source);
+  const utmCampaign = toStr(workerPayload.utm_campaign);
+  const utmMedium = toStr(workerPayload.utm_medium);
+  const utmContent = toStr(workerPayload.utm_content);
+  const utmTerm = toStr(workerPayload.utm_term);
+
   const sourceText =
     toStr(workerPayload.source) ||
     (formType ? `Palm River - ${formType}` : "Palm River");
+  const sourceData = utmCampaign || utmSource || formType;
+
+  const noteLines = [];
+  if (message) noteLines.push(`Lời nhắn: ${message}`);
+  if (formType) noteLines.push(`Form: ${formType}`);
+  if (timestamp && submittedAt && timestamp !== submittedAt) {
+    noteLines.push(`Thời gian gửi: ${timestamp} (${submittedAt})`);
+  } else if (timestamp) {
+    noteLines.push(`Thời gian gửi: ${timestamp}`);
+  }
+  if (utmTerm) noteLines.push(`utm_term: ${utmTerm}`);
+  if (sourceUrl) noteLines.push(`Source URL: ${sourceUrl}`);
+  const note = noteLines.join("\n");
 
   const customFields = {
-    timestamp: submittedAt,
-    name: firstName,
+    utm_source: utmSource,
+    utm_campaign: utmCampaign,
+    utm_medium: utmMedium,
+    utm_content: utmContent,
+    utm_term: utmTerm,
+    timestamp,
+    name: fullName,
     phonenumber: phone,
     email,
     need,
     apartment_types: need,
     message,
     form_type: formType,
-    source_url: toStr(workerPayload.source_url),
+    source_url: sourceUrl,
     page_url: toStr(workerPayload.page_url),
     referrer: toStr(workerPayload.referrer),
-    utm_source: toStr(workerPayload.utm_source),
-    utm_campaign: toStr(workerPayload.utm_campaign),
-    utm_medium: toStr(workerPayload.utm_medium),
-    utm_content: toStr(workerPayload.utm_content),
-    utm_term: toStr(workerPayload.utm_term),
     submitted_at: submittedAt,
   };
 
@@ -83,10 +121,13 @@ function buildReverIntakePayload(workerPayload) {
     custom_fields: customFields,
   };
 
+  if (lastName) payload.last_name = lastName;
   if (email) payload.email = email;
+  if (sourceData) payload.source_data = sourceData;
+  if (note) payload.note = note;
   if (formType) payload.tags = [formType];
   if (need) {
-    payload.nhu_cau = message ? `${need} | ${message}` : need;
+    payload.nhu_cau = need;
   } else if (message) {
     payload.nhu_cau = message;
   }
