@@ -42,12 +42,31 @@ function splitVietnameseName(rawName) {
   };
 }
 
+// Các trường đã có ô hiển thị riêng trên form "Cập nhật thông tin liên hệ" của My Rever
+const MY_REVER_FORM_MAPPED_KEYS = new Set([
+  "phone",
+  "phonenumber",
+  "name",
+  "first_name",
+  "last_name",
+  "email",
+  "source",
+  "apartment_types",
+  "need",
+  "nhu_cau",
+  "utm_source",
+  "utm_campaign",
+  "utm_medium",
+  "utm_content",
+]);
+
 /**
  * Chuyển toàn bộ payload gửi về Worker sang format chuẩn của Rever Lead Intake API,
  * khớp đầy đủ các trường trên form "Cập nhật thông tin liên hệ" của My Rever:
  * - phone, last_name (Họ và tên đệm), first_name (Tên)
- * - email, source (Nguồn), source_data (Chi tiết nguồn), note (Ghi chú thêm về lead)
- * - nhu_cau (Nhu cầu), tags, và custom_fields (utm_source, utm_campaign, utm_medium, utm_content + toàn bộ 14 cột Sheet).
+ * - email, source (Nguồn), nhu_cau (Nhu cầu), tags
+ * - custom_fields (utm_source, utm_campaign, utm_medium, utm_content + toàn bộ 14 cột Sheet)
+ * - note (Ghi chú thêm về lead): lưu dạng JSON toàn bộ các trường không có ô riêng trên form My Rever.
  */
 export function buildReverIntakePayload(workerPayload) {
   const phone = normalizePhoneForRever(workerPayload.phone);
@@ -71,17 +90,28 @@ export function buildReverIntakePayload(workerPayload) {
     (formType ? `Palm River - ${formType}` : "Palm River");
   const sourceData = sourceUrl || toStr(workerPayload.page_url);
 
-  const noteLines = [];
-  if (message) noteLines.push(`Lời nhắn: ${message}`);
-  if (formType) noteLines.push(`Form: ${formType}`);
-  if (timestamp && submittedAt && timestamp !== submittedAt) {
-    noteLines.push(`Thời gian gửi: ${timestamp} (${submittedAt})`);
-  } else if (timestamp) {
-    noteLines.push(`Thời gian gửi: ${timestamp}`);
+  // Các trường không có ô riêng trên giao diện form My Rever → đóng gói thành JSON lưu vào note
+  const noteData = {
+    timestamp,
+    submitted_at: submittedAt,
+    form_type: formType,
+    message,
+    source_url: sourceUrl,
+    utm_term: utmTerm,
+  };
+
+  for (const [key, rawVal] of Object.entries(workerPayload)) {
+    if (
+      !MY_REVER_FORM_MAPPED_KEYS.has(key) &&
+      !(key in noteData) &&
+      rawVal != null &&
+      toStr(rawVal) !== ""
+    ) {
+      noteData[key] = toStr(rawVal);
+    }
   }
-  if (utmTerm) noteLines.push(`utm_term: ${utmTerm}`);
-  if (sourceUrl) noteLines.push(`Source URL: ${sourceUrl}`);
-  const note = noteLines.join("\n");
+
+  const note = JSON.stringify(noteData, null, 2);
 
   const customFields = {
     utm_source: utmSource,
