@@ -167,26 +167,48 @@ async function sendToReverIntake(workerPayload) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REVER_INTAKE_TIMEOUT_MS);
 
+  // Khi dùng endpoint mặc định (my-stag.rever.vn chưa mở CORS header X-Intake-Key),
+  // ưu tiên đi qua same-origin proxy /__rever_intake (đã cấu hình trên Nginx VPS & Vite dev)
+  // để không phát sinh lỗi đỏ CORS preflight trong DevTools Console.
+  const useProxyFirst =
+    !intakeUrl.startsWith("/") && intakeUrl === DEFAULT_REVER_INTAKE_URL;
+
   try {
     let response;
-    try {
-      response = await fetch(intakeUrl, {
-        method: "POST",
-        headers,
-        body,
-        signal: controller.signal,
-      });
-    } catch (directErr) {
-      // Fallback qua same-origin proxy (Vite dev / Nginx) nếu API Rever chặn CORS preflight cho X-Intake-Key
-      if (directErr?.name === "AbortError" || intakeUrl.startsWith("/")) {
-        throw directErr;
-      }
+    if (useProxyFirst) {
       response = await fetch("/__rever_intake", {
         method: "POST",
         headers,
         body,
         signal: controller.signal,
       });
+      if (response.status === 404 || response.status === 405) {
+        response = await fetch(intakeUrl, {
+          method: "POST",
+          headers,
+          body,
+          signal: controller.signal,
+        });
+      }
+    } else {
+      try {
+        response = await fetch(intakeUrl, {
+          method: "POST",
+          headers,
+          body,
+          signal: controller.signal,
+        });
+      } catch (directErr) {
+        if (directErr?.name === "AbortError" || intakeUrl.startsWith("/")) {
+          throw directErr;
+        }
+        response = await fetch("/__rever_intake", {
+          method: "POST",
+          headers,
+          body,
+          signal: controller.signal,
+        });
+      }
     }
 
     let data = null;
