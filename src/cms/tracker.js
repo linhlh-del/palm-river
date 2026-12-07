@@ -39,10 +39,17 @@ function session() {
   let sid = read(sessionStorage, 'cms_sid');
   let src = null;
   try { src = JSON.parse(read(sessionStorage, 'cms_src') || 'null'); } catch { /* bỏ qua */ }
-  /* phiên mới: lần đầu mở tab, quá 30 phút không hoạt động, hoặc vào lại bằng link có UTM */
-  const q = new URLSearchParams(location.search);
-  if (!sid || Date.now() - last > SESSION_MS || q.get('utm_source') || q.get('gclid') || q.get('fbclid')) {
-    sid = rand();
+  /* phiên mới: lần đầu mở tab, quá 30 phút không hoạt động, hoặc vào lại bằng link campaign mới khác query cũ */
+  const qs = location.search || '';
+  const prevQs = read(sessionStorage, 'cms_qs');
+  const q = new URLSearchParams(qs);
+  const hasCampaignParam = Boolean(q.get('utm_source') || q.get('gclid') || q.get('fbclid'));
+  const isNewCampaignLanding = hasCampaignParam && prevQs !== null && prevQs !== qs;
+  if (!sid || Date.now() - last > SESSION_MS || isNewCampaignLanding || (!src && hasCampaignParam)) {
+    if (!sid || Date.now() - last > SESSION_MS || isNewCampaignLanding) {
+      sid = rand();
+      write(sessionStorage, 'cms_sid', sid);
+    }
     let ref = '';
     try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch { /* referrer lạ */ }
     if (ref === location.hostname) ref = '';
@@ -53,9 +60,9 @@ function session() {
       utm_campaign: q.get('utm_campaign') || undefined,
       referrer: ref || undefined,
     };
-    write(sessionStorage, 'cms_sid', sid);
     write(sessionStorage, 'cms_src', JSON.stringify(src));
   }
+  write(sessionStorage, 'cms_qs', qs);
   write(sessionStorage, 'cms_last', String(Date.now()));
   const w = innerWidth;
   return { visitor_id: visitor, session_id: sid, device: w < 768 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop', ...src };

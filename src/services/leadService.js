@@ -6,7 +6,11 @@
 import { cmsLeadEndpoint } from "../cms/content";
 import { cmsTrack } from "../cms/tracker";
 import { getTrackingData, getClickIds } from "../utils/leadTracking";
-import { pushGenerateLead } from "../utils/gtm";
+import {
+  pushGenerateLead,
+  getAnalyticsIdentity,
+  createLeadId,
+} from "../utils/gtm";
 import { track, getTrackingIds } from "../utils/tracker";
 
 const LEAD_WEBHOOK_URL =
@@ -90,6 +94,10 @@ export function buildReverIntakePayload(workerPayload) {
 
   // Các trường không có ô riêng trên giao diện form My Rever → đóng gói thành JSON lưu vào note
   const noteData = {
+    lead_id: toStr(workerPayload.lead_id),
+    visitor_id: toStr(workerPayload.visitor_id),
+    session_id: toStr(workerPayload.session_id),
+    ga_client_id: toStr(workerPayload.ga_client_id),
     timestamp,
     submitted_at: submittedAt,
     form_type: formType,
@@ -282,6 +290,8 @@ export async function submitLead(leadData) {
 
   const tracking = getTrackingData();
   const clickIds = getClickIds();
+  const identity = getAnalyticsIdentity();
+  const clientLeadId = createLeadId();
   const submittedAt = new Date().toISOString();
 
   const workerPayload = {
@@ -322,9 +332,12 @@ export async function submitLead(leadData) {
     ttclid: clickIds.ttclid,
     fbclid: clickIds.fbclid,
 
-    // (Tuỳ chọn) visitor_id/session_id để nối lead <-> hành trình.
-    // Mặc định là {} (không thêm field nào) trừ khi bật VITE_TRACK_ATTACH_IDS=1.
+    // Bộ mã định danh xuyên suốt để đối chiếu Lead (My Rever / Sheet) <-> GA4 / Google Ads / CMS Analytics / Clarity
     ...getTrackingIds(),
+    lead_id: clientLeadId,
+    visitor_id: identity.visitor_id || null,
+    session_id: identity.session_id || null,
+    ga_client_id: identity.ga_client_id || null,
   };
 
   const [workerResult, reverResult] = await Promise.all([
@@ -343,14 +356,18 @@ export async function submitLead(leadData) {
     };
   }
 
-  const leadId = workerResult.leadId ?? null;
+  const finalLeadId =
+    workerResult.leadId != null ? String(workerResult.leadId) : clientLeadId;
 
   // dataLayer → GTM → GA4 generate_lead + Google Ads conversion chính (+ Enhanced Conversions)
   pushGenerateLead({
     formType: leadData.formType,
     apartmentTypes: leadData.apartmentTypes,
     leadSource: tracking.utm_source || channelOf(tracking, clickIds),
-    leadId: leadId != null ? String(leadId) : null,
+    leadId: finalLeadId,
+    visitorId: identity.visitor_id,
+    sessionId: identity.session_id,
+    gaClientId: identity.ga_client_id,
     phone: leadData.phone,
   });
 
