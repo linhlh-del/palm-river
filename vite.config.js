@@ -11,9 +11,11 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, root, ""), ...process.env };
   const supabaseUrl = (env.CMS_SUPABASE_URL || env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
   const apiBase = (env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+  // Biến server-only (KHÔNG có tiền tố VITE_) để chỉ Vite dev proxy ở Node đọc, không bundle ra trình duyệt
   const reverIntakeUrl =
-    env.VITE_REVER_INTAKE_URL ||
+    env.REVER_INTAKE_URL ||
     "https://my-stag.rever.vn/api/lead-distribution/public/lead/intake";
+  const reverIntakeKey = (env.REVER_INTAKE_KEY || "").trim();
   let reverOrigin = "https://my-stag.rever.vn";
   let reverPath = "/api/lead-distribution/public/lead/intake";
   try {
@@ -29,6 +31,10 @@ export default defineConfig(({ mode }) => {
       target: reverOrigin,
       changeOrigin: true,
       rewrite: () => reverPath,
+      headers: {
+        Origin: env.CMS_SITE_URL || "https://canho-palmriver.vn",
+        ...(reverIntakeKey ? { "X-Intake-Key": reverIntakeKey } : {}),
+      },
     },
   };
   if (apiBase) {

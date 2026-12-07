@@ -1,9 +1,9 @@
 // src/services/leadService.js
 // Gửi lead (form liên hệ) song song tới:
 // 1. Cloudflare Worker (lead-webhook-worker) → Google Sheet & CMS
-// 2. Rever Lead Intake API (/api/lead-distribution/public/lead/intake)
+// 2. Same-origin proxy (/__rever_intake) → Nginx / Vite dev server đính kèm X-Intake-Key ở tầng server (không lộ key ra browser)
 
-import { cmsLeadEndpoint, cmsSetting } from "../cms/content";
+import { cmsLeadEndpoint } from "../cms/content";
 import { cmsTrack } from "../cms/tracker";
 import { getTrackingData, getClickIds } from "../utils/leadTracking";
 import { pushGenerateLead } from "../utils/gtm";
@@ -12,9 +12,7 @@ import { track, getTrackingIds } from "../utils/tracker";
 const LEAD_WEBHOOK_URL =
   cmsLeadEndpoint || import.meta.env.VITE_LEAD_WEBHOOK_URL;
 
-const DEFAULT_REVER_INTAKE_URL =
-  "https://my-stag.rever.vn/api/lead-distribution/public/lead/intake";
-const DEFAULT_REVER_INTAKE_KEY = "ld_pk_live_b20606e16f2d90269782d7be";
+const REVER_INTAKE_PROXY_PATH = "/__rever_intake";
 const REVER_INTAKE_TIMEOUT_MS = 8000;
 
 function toStr(val) {
@@ -183,7 +181,7 @@ async function sendToWorker(workerPayload) {
       let errorMessage = "Gửi thông tin thất bại. Vui lòng thử lại.";
       try {
         const data = await response.json();
-        console.error("Webhook lỗi:", data);
+        if (import.meta.env.DEV) console.error("Webhook lỗi:", data);
         if (data?.error) errorMessage = data.error;
       } catch {
         // response không phải JSON, giữ nguyên message mặc định
@@ -201,7 +199,7 @@ async function sendToWorker(workerPayload) {
 
     return { ok: true, leadId };
   } catch (err) {
-    console.error("submitLead network error:", err);
+    if (import.meta.env.DEV) console.error("submitLead network error:", err);
     return {
       ok: false,
       errorMessage:
@@ -210,77 +208,21 @@ async function sendToWorker(workerPayload) {
   }
 }
 
-function resolveReverIntakeConfig() {
-  const intakeUrl =
-    toStr(cmsSetting("lead.reverIntakeUrl", "")) ||
-    toStr(import.meta.env.VITE_REVER_INTAKE_URL) ||
-    DEFAULT_REVER_INTAKE_URL;
-  const intakeKey =
-    toStr(cmsSetting("lead.reverIntakeKey", "")) ||
-    toStr(import.meta.env.VITE_REVER_INTAKE_KEY) ||
-    DEFAULT_REVER_INTAKE_KEY;
-  return { intakeUrl, intakeKey };
-}
-
 async function sendToReverIntake(workerPayload) {
-  const { intakeUrl, intakeKey } = resolveReverIntakeConfig();
-
-  if (!intakeKey || !intakeUrl) {
-    return { skipped: true, ok: false };
-  }
-
-  const body = JSON.stringify(buildReverIntakePayload(workerPayload));
-  const headers = {
-    "Content-Type": "application/json",
-    "X-Intake-Key": intakeKey,
-  };
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REVER_INTAKE_TIMEOUT_MS);
 
-  // Khi dùng endpoint mặc định (my-stag.rever.vn chưa mở CORS header X-Intake-Key),
-  // ưu tiên đi qua same-origin proxy /__rever_intake (đã cấu hình trên Nginx VPS & Vite dev)
-  // để không phát sinh lỗi đỏ CORS preflight trong DevTools Console.
-  const useProxyFirst =
-    !intakeUrl.startsWith("/") && intakeUrl === DEFAULT_REVER_INTAKE_URL;
-
   try {
-    let response;
-    if (useProxyFirst) {
-      response = await fetch("/__rever_intake", {
-        method: "POST",
-        headers,
-        body,
-        signal: controller.signal,
-      });
-      if (response.status === 404 || response.status === 405) {
-        response = await fetch(intakeUrl, {
-          method: "POST",
-          headers,
-          body,
-          signal: controller.signal,
-        });
-      }
-    } else {
-      try {
-        response = await fetch(intakeUrl, {
-          method: "POST",
-          headers,
-          body,
-          signal: controller.signal,
-        });
-      } catch (directErr) {
-        if (directErr?.name === "AbortError" || intakeUrl.startsWith("/")) {
-          throw directErr;
-        }
-        response = await fetch("/__rever_intake", {
-          method: "POST",
-          headers,
-          body,
-          signal: controller.signal,
-        });
-      }
-    }
+    // Gọi qua same-origin proxy /__rever_intake; Nginx (production) hoặc Vite proxy (dev)
+    // tự đính kèm X-Intake-Key ở phía server để tuyệt đối không lộ API key ra trình duyệt.
+    const response = await fetch(REVER_INTAKE_PROXY_PATH, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(buildReverIntakePayload(workerPayload)),
+      signal: controller.signal,
+    });
 
     let data = null;
     try {
@@ -290,7 +232,9 @@ async function sendToReverIntake(workerPayload) {
     }
 
     if (!response.ok) {
-      console.error("[Rever Intake] API trả lỗi:", response.status, data);
+      if (import.meta.env.DEV) {
+        console.error("[Rever Intake] API trả lỗi:", response.status, data);
+      }
       return {
         ok: false,
         errorMessage:
@@ -300,7 +244,9 @@ async function sendToReverIntake(workerPayload) {
 
     return { ok: true, data };
   } catch (err) {
-    console.error("[Rever Intake] Lỗi kết nối:", err);
+    if (import.meta.env.DEV) {
+      console.error("[Rever Intake] Lỗi kết nối:", err);
+    }
     return {
       ok: false,
       errorMessage:
@@ -312,7 +258,7 @@ async function sendToReverIntake(workerPayload) {
 }
 
 /**
- * Gửi thông tin lead từ form (PopUp, GetInfor, CSBH...) song song lên Cloudflare Worker và Rever Lead Intake API.
+ * Gửi thông tin lead từ form (PopUp, GetInfor, CSBH...) song song lên Cloudflare Worker và Rever Lead Intake proxy.
  * @param {Object} leadData
  * @param {string} leadData.name
  * @param {string} leadData.phone
@@ -324,13 +270,10 @@ async function sendToReverIntake(workerPayload) {
  * @returns {Promise<{ success: boolean, error?: string }>}
  */
 export async function submitLead(leadData) {
-  const { intakeKey } = resolveReverIntakeConfig();
-  const hasReverKey = Boolean(intakeKey);
-
-  if (!LEAD_WEBHOOK_URL && !hasReverKey) {
-    console.error(
-      "VITE_LEAD_WEBHOOK_URL và VITE_REVER_INTAKE_KEY chưa được cấu hình trong .env",
-    );
+  if (!LEAD_WEBHOOK_URL) {
+    if (import.meta.env.DEV) {
+      console.error("VITE_LEAD_WEBHOOK_URL chưa được cấu hình trong .env");
+    }
     return {
       success: false,
       error: "Cấu hình hệ thống chưa đầy đủ. Vui lòng thử lại sau.",
