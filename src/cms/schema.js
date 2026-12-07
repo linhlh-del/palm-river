@@ -26,8 +26,8 @@ export function buildCmsSchema(project, leadEndpoint = '') {
       { path: '/tin-tuc', label: 'Tin tức', default: { title: COPY['news.title'] + ' | Palm River', description: COPY['news.description'] }, defaultOgImage: '/images/logo/thumbnail.jpg' },
     ],
     settings: [
-      { key: 'site.contact.hotline', label: 'Hotline hiển thị', default: '0877 191 940' },
-      { key: 'site.contact.hotlineHref', label: 'Liên kết gọi (tel:)', default: 'tel:0877191940' },
+      { key: 'site.contact.hotline', label: 'Hotline hiển thị', default: '0934 483 138' },
+      { key: 'site.contact.hotlineHref', label: 'Liên kết gọi (tel:)', default: 'tel:0934483138' },
       { key: 'site.contact.zaloUrl', label: 'Liên kết Zalo', default: 'https://zalo.me/1717736678695240623' },
     ],
     lead: { defaultEndpoint: leadEndpoint },

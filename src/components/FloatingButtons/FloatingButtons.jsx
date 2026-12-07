@@ -1,8 +1,8 @@
 import styles from "./FloatingButtons.module.css";
 import { cmsSetting } from "../../cms/content";
 
-const PHONE_HREF = cmsSetting('site.contact.hotlineHref', 'tel:0877191940');
-const PHONE_DISPLAY = cmsSetting('site.contact.hotline', '0877 191 940');
+const PHONE_HREF = cmsSetting('site.contact.hotlineHref', 'tel:0934483138');
+const PHONE_DISPLAY = cmsSetting('site.contact.hotline', '0934 483 138');
 const ZALO_URL = cmsSetting('site.contact.zaloUrl', 'https://zalo.me/1717736678695240623');
 
 import zaloLogo from "../../assets/images/logo-zalo.webp";

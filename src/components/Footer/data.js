@@ -5,7 +5,7 @@ export const FOOTER_CONTACT = [
     socialHref: "https://www.facebook.com/rever.vn",
   },
   {
-    label: "(T): (+84) 906.757.276",
+    label: "(T): (+84) 934.483.138",
     socialLabel: "Contact",
     socialHref: "https://www.youtube.com/@rever.vn",
   },
