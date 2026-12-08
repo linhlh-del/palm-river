@@ -44,31 +44,13 @@ function splitVietnameseName(rawName) {
   };
 }
 
-// Các trường đã có ô hiển thị riêng trên form "Cập nhật thông tin liên hệ" của My Rever
-const MY_REVER_FORM_MAPPED_KEYS = new Set([
-  "phone",
-  "phonenumber",
-  "name",
-  "first_name",
-  "last_name",
-  "email",
-  "source",
-  "apartment_types",
-  "need",
-  "nhu_cau",
-  "utm_source",
-  "utm_campaign",
-  "utm_medium",
-  "utm_content",
-]);
-
 /**
  * Chuyển toàn bộ payload gửi về Worker sang format chuẩn của Rever Lead Intake API,
  * khớp đầy đủ các trường trên form "Cập nhật thông tin liên hệ" của My Rever:
  * - phone, last_name (Họ và tên đệm), first_name (Tên)
- * - email, source (Nguồn), nhu_cau (Nhu cầu), tags
- * - custom_fields (utm_source, utm_campaign, utm_medium, utm_content + toàn bộ 14 cột Sheet)
- * - note (Ghi chú thêm về lead): lưu dạng JSON toàn bộ các trường không có ô riêng trên form My Rever.
+ * - email, nhu_cau (Nhu cầu), tags
+ * - custom_fields (utm_source, utm_campaign, utm_medium, utm_content + toàn bộ cột tracking)
+ * - note (Ghi chú thêm về lead): ghép need / nhu_cau / message bằng dấu " | " (text thuần, không JSON).
  */
 export function buildReverIntakePayload(workerPayload) {
   const phone = normalizePhoneForRever(workerPayload.phone);
@@ -76,6 +58,7 @@ export function buildReverIntakePayload(workerPayload) {
   const { firstName, lastName } = splitVietnameseName(fullName);
   const email = toStr(workerPayload.email);
   const need = toStr(workerPayload.apartment_types ?? workerPayload.need);
+  const nhuCau = toStr(workerPayload.nhu_cau);
   const message = toStr(workerPayload.message);
   const formType = toStr(workerPayload.form_type);
   const submittedAt = toStr(workerPayload.submitted_at);
@@ -92,32 +75,14 @@ export function buildReverIntakePayload(workerPayload) {
     (formType ? `Palm River - ${formType}` : "Palm River");
   const sourceData = sourceUrl || toStr(workerPayload.page_url);
 
-  // Các trường không có ô riêng trên giao diện form My Rever → đóng gói thành JSON lưu vào note
-  const noteData = {
-    lead_id: toStr(workerPayload.lead_id),
-    visitor_id: toStr(workerPayload.visitor_id),
-    session_id: toStr(workerPayload.session_id),
-    ga_client_id: toStr(workerPayload.ga_client_id),
-    timestamp,
-    submitted_at: submittedAt,
-    form_type: formType,
-    message,
-    source_url: sourceUrl,
-    utm_term: utmTerm,
-  };
-
-  for (const [key, rawVal] of Object.entries(workerPayload)) {
-    if (
-      !MY_REVER_FORM_MAPPED_KEYS.has(key) &&
-      !(key in noteData) &&
-      rawVal != null &&
-      toStr(rawVal) !== ""
-    ) {
-      noteData[key] = toStr(rawVal);
+  // Ghép text thuần từ need, nhu_cau, message (loại bỏ rỗng & trùng lặp), cách nhau bằng " | "
+  const noteParts = [];
+  for (const part of [need, nhuCau, message]) {
+    if (part && !noteParts.includes(part)) {
+      noteParts.push(part);
     }
   }
-
-  const note = JSON.stringify(noteData, null, 2);
+  const note = noteParts.join(" | ");
 
   const customFields = {
     utm_source: utmSource,
