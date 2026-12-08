@@ -402,9 +402,34 @@ export default function NewsDetailPage({ onOpenModal }) {
                         );
                       }
                       if (block.type === "source") {
+                        const rawHref = block.href || block.url;
+                        const safeHref =
+                          typeof rawHref === "string" &&
+                          /^https?:\/\//i.test(rawHref)
+                            ? rawHref
+                            : null;
+                        const rawText = block.text || "";
+                        const bulletMatch = rawText.match(/^([•\-–]\s+)(.*)$/);
+                        const prefix = bulletMatch ? bulletMatch[1] : "";
+                        const linkLabel = bulletMatch
+                          ? bulletMatch[2]
+                          : rawText;
                         return (
                           <p className="ndp__source" key={i}>
-                            {block.text}
+                            {safeHref ? (
+                              <>
+                                {prefix}
+                                <a
+                                  href={safeHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {linkLabel}
+                                </a>
+                              </>
+                            ) : (
+                              rawText
+                            )}
                           </p>
                         );
                       }

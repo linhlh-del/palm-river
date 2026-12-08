@@ -3,7 +3,6 @@
    Palm City — Editorial / news-detail theme (khớp bố cục single-page gốc)
    ========================================================================== */
 
-
 .ndp {
   --pc-bg: #1e2b1c;
   --pc-bg-soft: #253420;
@@ -235,11 +234,21 @@
 }
 
 .ndp__source {
-  text-align: right;
-  font-style: italic;
+  text-align: left;
   color: var(--pc-ink-muted);
   font-size: 14px;
   margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.ndp__source a {
+  color: var(--pc-gold-light);
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.ndp__source a:hover {
+  color: var(--pc-gold);
 }
 
 .ndp__figure {
