@@ -153,8 +153,10 @@ export function buildReverIntakePayload(workerPayload) {
   const payload = {
     phone,
     first_name: firstName,
-    source: sourceText,
-    custom_fields: customFields,
+    custom_fields: {
+      ...customFields,
+      source: sourceText,
+    },
   };
 
   if (lastName) payload.last_name = lastName;

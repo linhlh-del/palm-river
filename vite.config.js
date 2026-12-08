@@ -14,9 +14,9 @@ export default defineConfig(({ mode }) => {
   // Biến server-only (KHÔNG có tiền tố VITE_) để chỉ Vite dev proxy ở Node đọc, không bundle ra trình duyệt
   const reverIntakeUrl =
     env.REVER_INTAKE_URL ||
-    "https://my-stag.rever.vn/api/lead-distribution/public/lead/intake";
+    "https://my.rever.vn/api/lead-distribution/public/lead/intake";
   const reverIntakeKey = (env.REVER_INTAKE_KEY || "").trim();
-  let reverOrigin = "https://my-stag.rever.vn";
+  let reverOrigin = "https://my.rever.vn";
   let reverPath = "/api/lead-distribution/public/lead/intake";
   try {
     const parsed = new URL(reverIntakeUrl);
