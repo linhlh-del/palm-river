@@ -142,22 +142,20 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     e.preventDefault();
     setLoading(true);
 
-    const { success } = await submitLead({
+    const { success, error } = await submitLead({
       ...form,
       apartmentTypes: selectedTypes.join(", "),
       formType: "popup",
     });
 
-    // Reset form
-    setForm({ name: "", phone: "", email: "", message: "" });
-    setSelectedTypes([]);
     setLoading(false);
-
     if (success) {
+      setForm({ name: "", phone: "", email: "", message: "" });
+      setSelectedTypes([]);
       onClose();
       navigate("/thank-you");
     } else {
-      setToast({ message: "Có lỗi xảy ra, vui lòng thử lại", type: "error" });
+      setToast({ message: error || "Có lỗi xảy ra, vui lòng thử lại", type: "error" });
     }
   };
 

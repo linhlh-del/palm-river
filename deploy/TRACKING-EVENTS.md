@@ -156,7 +156,7 @@ Website `canho-palmriver.vn` đang chạy **2 luồng đo lường song song** (
 ---
 
 ### 3.9. `generate_lead` *(Key Event chính + Google Ads Conversion)*
-- **Khi nào bắn:** **CHỈ bắn sau khi** `submitLead()` gửi dữ liệu tới Cloudflare Worker webhook (song song với Rever Lead Intake proxy `/__rever_intake`) và nhận về HTTP `2xx` thành công (`src/services/leadService.js`).
+- **Khi nào bắn:** **CHỈ bắn sau khi** `submitLead()` gửi dữ liệu tới Cloudflare Worker webhook và nhận về HTTP `2xx` thành công (`src/services/leadService.js`).
 - GTM map các tham số sự kiện `lead_id`, `ga_client_id`, `ga_session_id` và `visitor_id` khi khác `ga_client_id`. Các sự kiện khác tiếp tục gửi thông tin tương tác riêng.
 - Google Ads dùng `transaction_id = lead_id` cho Order ID và `user_data` cho Enhanced Conversions. Tag GA4 duy trì user property `has_lead`.
 - Trang cảm ơn và phản hồi Worker đánh dấu trùng số điện thoại không phát thêm chuyển đổi.
@@ -211,15 +211,14 @@ Trong GA4 (**Explore → Funnel exploration**), bạn có thể dựng 4 phễu 
   - `AW-18452588009`, `AW-18452592122`, `AW-18452594312`, `AW-18452714254`.
 - **Microsoft Clarity (`ytft1y7ooe`):** quay phiên thao tác & bản đồ nhiệt.
 
-### 5.2. Dữ liệu tracking gửi song song về Lead Worker & Rever Lead Intake API (`src/services/leadService.js`)
-Mỗi lần khách gửi form, website gửi **song song** tới 2 đích:
-1. **Cloudflare Worker (`VITE_LEAD_WEBHOOK_URL`)** → ghi Google Sheet (`RAW_LEAD`) & CMS.
-2. **Same-origin Proxy (`POST /__rever_intake`)** → Nginx (Production VPS, đọc khoá từ `/etc/nginx/snippets/rever-intake-key.conf` `chmod 600`) hoặc Vite dev proxy (`REVER_INTAKE_KEY` server-only) tự đính kèm header `X-Intake-Key` ở tầng server và chuyển tiếp tới **Rever Lead Intake API** (`/api/lead-distribution/public/lead/intake`) — **không lộ API key hay URL nội bộ ra trình duyệt**.
+### 5.2. Form → Worker → RAW_LEAD và My Rever
+
+Worker `lead-webhook-worker` xác minh token v3 rồi gửi dữ liệu tới Apps Script và My Rever. Đặt secret `REVER_INTAKE_KEY` trên Worker bằng khóa intake production hiện dùng trên VPS. Khi triển khai đồng bộ, áp dụng location `/__rever_intake` trả 410 trong cấu hình Nginx. Cập nhật đúng hàm ghi trong project Apps Script gắn với RAW_LEAD và giữ AdminApi của project.
 
 Ngoài thông tin liên hệ (`name` tự động tách `last_name` + `first_name`, `phone` chuẩn hoá `0xxxxxxxxx`, `email`, `nhu_cau`, `source`), payload luôn đính kèm:
 - Dùng `lead_id` chung giữa API, Sheet và GA4. Rever nhận mã đối soát trong `custom_fields`.
 - Cookie first-party giữ bộ `gclid`, `gbraid`, `wbraid` của lượt click Google Ads mới nhất trong tối đa 90 ngày. `clicked_at` là thời điểm landing page lần đầu thấy mã. `submitted_at` ghi lúc bấm gửi.
-- Cấu hình public site key v3 qua `VITE_RECAPTCHA_SITE_KEY` khi build và secret `RECAPTCHA_SECRET_KEY` tại Worker. Worker kiểm tra token, action và hostname, ghi điểm đã xác minh vào Sheet. Nếu thiếu cấu hình hoặc xác minh lỗi, ô điểm để trống và khách vẫn gửi được form.
+- Cấu hình public site key v3 qua `VITE_RECAPTCHA_SITE_KEY` khi build và secret `RECAPTCHA_SECRET_KEY` tại Worker. Worker kiểm tra token, action và hostname, ghi điểm đã xác minh vào Sheet. Điểm tối thiểu mặc định 0,5 (Worker var `RECAPTCHA_MIN_SCORE`). Worker chỉ lưu và chuyển lead sau khi xác minh đạt.
 
 ---
 
@@ -250,7 +249,6 @@ Trên container đang dùng, cập nhật các biến Data Layer Variable và ta
 2. **Kiểm tra Network (DevTools → lọc `collect` & `__rever_intake`):**
    - Thấy request tới GA4 có `tid=G-0ESR0ZGDPK` *(lưu ý: nếu `gtag/js?id=G-0ESR0ZGDPK` trả 404 do chờ Bước 2 tách Google tag REVER thì cần hoàn tất Bước 2 trong `TIEN-DO-GA4-GUI-NHAM-PALM-RIVER.md` để luồng GA4 thông suốt trở lại)*.
    - Thấy 4 request remarketing `rmkt/collect/18452588009`, `…592122`, `…594312`, `…714254`.
-   - Khi gửi form: request `POST /__rever_intake` trả `200 {"status":"queued"}` và **tuyệt đối không có header `X-Intake-Key`** ở phía trình duyệt.
 3. **Kiểm tra `dataLayer` & định danh trong Console:**
    - Trong GTM Preview, kiểm tra danh sách tham số GA4 của `generate_lead`, mã phiên GA4, điều kiện bỏ `visitor_id` trùng, và Order ID của Google Ads.
 4. Đối chiếu `lead_id` với dòng Sheet, kiểm tra click ID và thời điểm đã lưu sau khi người dùng đổi trang.

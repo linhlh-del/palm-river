@@ -1,8 +1,3 @@
-// src/services/leadService.js
-// Gửi lead (form liên hệ) song song tới:
-// 1. Cloudflare Worker (lead-webhook-worker) → Google Sheet & CMS
-// 2. Same-origin proxy (/__rever_intake) → Nginx / Vite dev server đính kèm X-Intake-Key ở tầng server (không lộ key ra browser)
-
 import { getRecaptchaToken } from "../utils/recaptcha";
 import { cmsLeadEndpoint } from "../cms/content";
 import { cmsTrack } from "../cms/tracker";
@@ -17,127 +12,7 @@ import { track, getTrackingIds } from "../utils/tracker";
 const LEAD_WEBHOOK_URL =
   cmsLeadEndpoint || import.meta.env.VITE_LEAD_WEBHOOK_URL;
 
-const REVER_INTAKE_PROXY_PATH = "/__rever_intake";
-const REVER_INTAKE_TIMEOUT_MS = 8000;
-
-function toStr(val) {
-  return val == null ? "" : String(val).trim();
-}
-
-function normalizePhoneForRever(raw) {
-  let d = toStr(raw).replace(/[^\d+]/g, "");
-  if (d.startsWith("+84")) d = "0" + d.slice(3);
-  else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2);
-  const digits = d.replace(/\D/g, "");
-  return digits || toStr(raw);
-}
-
-function splitVietnameseName(rawName) {
-  const cleaned = toStr(rawName).replace(/\s+/g, " ");
-  if (!cleaned) return { firstName: "", lastName: "" };
-  const parts = cleaned.split(" ");
-  if (parts.length === 1) {
-    return { firstName: parts[0], lastName: "" };
-  }
-  return {
-    firstName: parts[parts.length - 1],
-    lastName: parts.slice(0, -1).join(" "),
-  };
-}
-
-/**
- * Chuyển toàn bộ payload gửi về Worker sang format chuẩn của Rever Lead Intake API,
- * khớp đầy đủ các trường trên form "Cập nhật thông tin liên hệ" của My Rever:
- * - phone, last_name (Họ và tên đệm), first_name (Tên)
- * - email, nhu_cau (Nhu cầu), tags
- * - custom_fields (utm_source, utm_campaign, utm_medium, utm_content + toàn bộ cột tracking)
- * - note (Ghi chú thêm về lead): ghép need / nhu_cau / message bằng dấu " | " (text thuần, không JSON).
- */
-export function buildReverIntakePayload(workerPayload) {
-  const phone = normalizePhoneForRever(workerPayload.phone);
-  const fullName = toStr(workerPayload.name).replace(/\s+/g, " ");
-  const { firstName, lastName } = splitVietnameseName(fullName);
-  const email = toStr(workerPayload.email);
-  const need = toStr(workerPayload.apartment_types ?? workerPayload.need);
-  const nhuCau = toStr(workerPayload.nhu_cau);
-  const message = toStr(workerPayload.message);
-  const formType = toStr(workerPayload.form_type);
-  const submittedAt = toStr(workerPayload.submitted_at);
-  const timestamp = toStr(workerPayload.timestamp) || submittedAt;
-  const sourceUrl = toStr(workerPayload.source_url);
-  const utmSource = toStr(workerPayload.utm_source);
-  const utmCampaign = toStr(workerPayload.utm_campaign);
-  const utmMedium = toStr(workerPayload.utm_medium);
-  const utmContent = toStr(workerPayload.utm_content);
-  const utmTerm = toStr(workerPayload.utm_term);
-
-  const sourceText =
-    toStr(workerPayload.source) ||
-    (formType ? `Palm River - ${formType}` : "Palm River");
-  const sourceData = sourceUrl || toStr(workerPayload.page_url);
-
-  // Ghép text thuần từ need, nhu_cau, message (loại bỏ rỗng & trùng lặp), cách nhau bằng " | "
-  const noteParts = [];
-  for (const part of [need, nhuCau, message]) {
-    if (part && !noteParts.includes(part)) {
-      noteParts.push(part);
-    }
-  }
-  const note = noteParts.join(" | ");
-
-  const customFields = {
-    utm_source: utmSource,
-    utm_campaign: utmCampaign,
-    utm_medium: utmMedium,
-    utm_content: utmContent,
-    utm_term: utmTerm,
-    timestamp,
-    name: fullName,
-    phonenumber: phone,
-    email,
-    need,
-    apartment_types: need,
-    message,
-    form_type: formType,
-    source_url: sourceUrl,
-    page_url: toStr(workerPayload.page_url),
-    referrer: toStr(workerPayload.referrer),
-    submitted_at: submittedAt,
-  };
-
-  for (const [key, rawVal] of Object.entries(workerPayload)) {
-    if (
-      !(key in customFields) &&
-      key !== "phone" &&
-      rawVal != null &&
-      toStr(rawVal) !== ""
-    ) {
-      customFields[key] = toStr(rawVal);
-    }
-  }
-
-  const payload = {
-    phone,
-    first_name: firstName,
-    custom_fields: {
-      ...customFields,
-      source: sourceText,
-    },
-  };
-
-  if (lastName) payload.last_name = lastName;
-  if (email) payload.email = email;
-  if (sourceData) payload.source_data = sourceData;
-  if (note) payload.note = note;
-  if (formType) payload.tags = [formType];
-  if (need) {
-    payload.nhu_cau = need;
-  } else if (message) {
-    payload.nhu_cau = message;
-  }
-
-  return payload;
-}
+let pendingLead;
 
 async function sendToWorker(workerPayload) {
   if (!LEAD_WEBHOOK_URL) {
@@ -165,16 +40,11 @@ async function sendToWorker(workerPayload) {
       return { ok: false, errorMessage };
     }
 
-    let leadId = null;
-    try {
-      const data = await response.clone().json();
-      if (data?.duplicate) return { ok: true, duplicate: true };
-      leadId = data?.id ?? data?.lead_id ?? data?.leadId ?? null;
-    } catch {
-      // webhook không trả JSON - dùng UUID
+    const data = await response.json();
+    if (data?.success !== true || data?.recaptcha_verified !== true) {
+      return { ok: false, errorMessage: "Máy chủ chưa xác nhận reCAPTCHA và lưu lead." };
     }
-
-    return { ok: true, leadId };
+    return { ok: true, leadId: data.lead_id };
   } catch (err) {
     if (import.meta.env.DEV) console.error("submitLead network error:", err);
     return {
@@ -185,57 +55,8 @@ async function sendToWorker(workerPayload) {
   }
 }
 
-async function sendToReverIntake(workerPayload) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REVER_INTAKE_TIMEOUT_MS);
-
-  try {
-    // Gọi qua same-origin proxy /__rever_intake; Nginx (production) hoặc Vite proxy (dev)
-    // tự đính kèm X-Intake-Key ở phía server để tuyệt đối không lộ API key ra trình duyệt.
-    const response = await fetch(REVER_INTAKE_PROXY_PATH, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(buildReverIntakePayload(workerPayload)),
-      signal: controller.signal,
-    });
-
-    let data = null;
-    try {
-      data = await response.json();
-    } catch {
-      // response không phải JSON
-    }
-
-    if (!response.ok) {
-      if (import.meta.env.DEV) {
-        console.error("[Rever Intake] API trả lỗi:", response.status, data);
-      }
-      return {
-        ok: false,
-        errorMessage:
-          data?.error_msg || "Gửi thông tin thất bại. Vui lòng thử lại.",
-      };
-    }
-
-    return { ok: true, data };
-  } catch (err) {
-    if (import.meta.env.DEV) {
-      console.error("[Rever Intake] Lỗi kết nối:", err);
-    }
-    return {
-      ok: false,
-      errorMessage:
-        "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.",
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /**
- * Gửi thông tin lead từ form (PopUp, GetInfor, CSBH...) song song lên Cloudflare Worker và Rever Lead Intake proxy.
+ * Gửi thông tin lead từ form (PopUp, GetInfor, CSBH...) qua Worker xác minh reCAPTCHA.
  * @param {Object} leadData
  * @param {string} leadData.name
  * @param {string} leadData.phone
@@ -261,7 +82,12 @@ export async function submitLead(leadData) {
   const clickIds = getClickIds();
   const submittedAt = new Date().toISOString();
   const [identity, token] = await Promise.all([getAnalyticsIdentity(), getRecaptchaToken()]);
-  const clientLeadId = createLeadId();
+  if (!token) {
+    return { success: false, error: "Chưa xác minh được reCAPTCHA. Vui lòng thử lại." };
+  }
+  const signature = JSON.stringify(leadData);
+  if (pendingLead?.signature !== signature) pendingLead = { signature, id: createLeadId() };
+  const clientLeadId = pendingLead.id;
 
   const workerPayload = {
     // 3 trường trên form
@@ -311,23 +137,12 @@ export async function submitLead(leadData) {
     ga_client_id: identity.ga_client_id || null,
   };
 
-  const [workerResult, reverResult] = await Promise.all([
-    sendToWorker({ ...workerPayload, recaptcha_token: token }),
-    sendToReverIntake(workerPayload),
-  ]);
-
-  const primaryOk = LEAD_WEBHOOK_URL ? workerResult.ok : reverResult.ok;
-  if (!primaryOk) {
-    return {
-      success: false,
-      error:
-        workerResult.errorMessage ||
-        reverResult.errorMessage ||
-        "Gửi thông tin thất bại. Vui lòng thử lại.",
-    };
+  const workerResult = await sendToWorker({ ...workerPayload, recaptcha_token: token });
+  if (!workerResult.ok) {
+    return { success: false, error: workerResult.errorMessage };
   }
 
-  if (workerResult.duplicate) return { success: true };
+  pendingLead = undefined;
 
   const finalLeadId =
     workerResult.leadId != null ? String(workerResult.leadId) : clientLeadId;

@@ -69,7 +69,7 @@ export default function GetInfor({
 
     setLoading(true);
 
-    const { success } = await submitLead({
+    const { success, error } = await submitLead({
       name: form.name,
       phone: form.phone,
       apartmentTypes: form.apartmentType,
@@ -84,7 +84,7 @@ export default function GetInfor({
         navigate("/thank-you");
       }, 1000);
     } else {
-      toast.error("Có lỗi xảy ra, vui lòng thử lại");
+      toast.error(error || "Có lỗi xảy ra, vui lòng thử lại");
     }
 
     setLoading(false);
