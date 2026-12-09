@@ -7,6 +7,7 @@ import projectImage from "../../assets/images/popup.jpg";
 import shieldIcon from "../../assets/images/shield-half.png";
 import headsetIcon from "../../assets/images/headset.png";
 import Toast from "./Toast";
+import LeadVerification from "../LeadVerification";
 import { submitLead } from "../../services/leadService";
 import { SITE_INFO } from "../../data/saleInfo";
 
@@ -109,6 +110,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     message: initialMessage,
   });
   const [selectedTypes, setSelectedTypes] = useState([]);
+  const [validUntil, setValidUntil] = useState(0);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ message: "", type: "success" });
   const [syncedOpenState, setSyncedOpenState] = useState({
@@ -123,6 +125,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     syncedOpenState.initialMessage !== initialMessage
   ) {
     setSyncedOpenState({ isOpen, initialMessage });
+    setValidUntil(0);
     if (isOpen) {
       setForm((prev) => ({ ...prev, message: initialMessage }));
     }
@@ -140,6 +143,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading || Date.now() >= validUntil) return;
     setLoading(true);
 
     const { success, error } = await submitLead({
@@ -150,6 +154,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
 
     setLoading(false);
     if (success) {
+      setValidUntil(0);
       setForm({ name: "", phone: "", email: "", message: "" });
       setSelectedTypes([]);
       onClose();
@@ -244,7 +249,8 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                 ))}
               </div>
 
-              <button type="submit" disabled={loading}>
+              <LeadVerification validUntil={validUntil} onVerified={setValidUntil} />
+              <button type="submit" disabled={loading || !validUntil}>
                 {loading ? "ĐANG GỬI..." : "Đăng ký nhận thông tin"}
               </button>
 

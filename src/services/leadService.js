@@ -14,6 +14,20 @@ const LEAD_WEBHOOK_URL =
 
 let pendingLead;
 
+export async function verifyLeadForm(signal) {
+  if (!LEAD_WEBHOOK_URL) return false;
+  const token = await getRecaptchaToken();
+  if (!token) return false;
+  const endpoint = new URL("/recaptcha/verify", new URL(LEAD_WEBHOOK_URL, window.location.href));
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recaptcha_token: token }),
+    signal,
+  });
+  return response.ok && (await response.json()).recaptcha_verified === true;
+}
+
 async function sendToWorker(workerPayload) {
   if (!LEAD_WEBHOOK_URL) {
     return { skipped: true, ok: false };

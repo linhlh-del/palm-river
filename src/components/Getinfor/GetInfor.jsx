@@ -2,6 +2,7 @@ import React, { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./GetInfor.module.css";
 import toast from "react-hot-toast";
+import LeadVerification from "../LeadVerification";
 import { submitLead } from "../../services/leadService";
 import { cmsText } from "../../cms/content";
 import { COPY } from "../../cms/copy";
@@ -33,6 +34,7 @@ export default function GetInfor({
     name: "",
     phone: "",
   });
+  const [validUntil, setValidUntil] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const cx = (base) => (embedded ? `${base} ${styles.embedded}` : base);
@@ -50,6 +52,7 @@ export default function GetInfor({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading || Date.now() >= validUntil) return;
     const newErrors = { name: "", phone: "" };
 
     if (!form.name.trim()) {
@@ -77,6 +80,7 @@ export default function GetInfor({
     });
 
     if (success) {
+      setValidUntil(0);
       toast.success("Gửi thông tin thành công!");
       setForm({ name: "", apartmentType: "", phone: "" });
       setErrors({ name: "", phone: "" });
@@ -172,7 +176,8 @@ export default function GetInfor({
               </select>
             </div>
 
-            <button type="submit" className={styles.btn} disabled={loading}>
+            <LeadVerification validUntil={validUntil} onVerified={setValidUntil} />
+            <button type="submit" className={styles.btn} disabled={loading || !validUntil}>
               {loading ? "ĐANG GỬI..." : "NHẬN THÔNG TIN"}
             </button>
           </form>
