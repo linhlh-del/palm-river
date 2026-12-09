@@ -107,9 +107,9 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     name: "",
     phone: "",
     email: "",
+    apartmentType: "",
     message: initialMessage,
   });
-  const [selectedTypes, setSelectedTypes] = useState([]);
   const [checkboxToken, setCheckboxToken] = useState("");
   const [widgetVersion, setWidgetVersion] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -136,12 +136,6 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleTypeToggle = (type) => {
-    setSelectedTypes((prev) =>
-      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type],
-    );
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading || !checkboxToken) return;
@@ -149,7 +143,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
 
     const { success, error } = await submitLead({
       ...form,
-      apartmentTypes: selectedTypes.join(", "),
+      apartmentTypes: form.apartmentType,
       formType: "popup",
     }, checkboxToken);
     setCheckboxToken("");
@@ -157,8 +151,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
 
     setLoading(false);
     if (success) {
-      setForm({ name: "", phone: "", email: "", message: "" });
-      setSelectedTypes([]);
+      setForm({ name: "", phone: "", email: "", apartmentType: "", message: "" });
       onClose();
       navigate("/thank-you");
     } else {
@@ -236,20 +229,22 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                 />
               </div>
 
-              {/* CHECKBOX LOẠI HÌNH CĂN HỘ */}
-              <div className={styles.checkboxGroup}>
+              {/* DROPDOWN LOẠI HÌNH CĂN HỘ (giống form GetInfor) */}
+              <select
+                name="apartmentType"
+                aria-label="Loại hình căn hộ"
+                value={form.apartmentType}
+                onChange={handleChange}
+                className={styles.select}
+                data-empty={!form.apartmentType}
+              >
+                <option value="">Chọn loại hình căn hộ</option>
                 {APARTMENT_TYPES.map((type) => (
-                  <label key={type} className={styles.checkboxItem}>
-                    <input
-                      type="checkbox"
-                      checked={selectedTypes.includes(type)}
-                      onChange={() => handleTypeToggle(type)}
-                    />
-                    <span className={styles.checkmark}></span>
-                    <span>{type}</span>
-                  </label>
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
                 ))}
-              </div>
+              </select>
 
               <LeadVerification key={widgetVersion} onVerified={setCheckboxToken} />
               <button type="submit" className="pr-cta-shine" disabled={loading || !checkboxToken}>
@@ -266,7 +261,9 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                     height="18"
                     className={styles.guaranteeIcon}
                   />
-                  Tuyệt đối <strong>bảo mật</strong> thông tin cá nhân.
+                  <span>
+                    Tuyệt đối <strong>bảo mật</strong> thông tin cá nhân.
+                  </span>
                 </p>
                 <p>
                   <img
@@ -276,7 +273,9 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                     height="18"
                     className={styles.guaranteeIcon}
                   />
-                  <strong>Giải đáp mọi thắc mắc</strong> của khách hàng.
+                  <span>
+                    <strong>Giải đáp mọi thắc mắc</strong> của khách hàng.
+                  </span>
                 </p>
               </div>
             </form>

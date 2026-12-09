@@ -76,7 +76,25 @@ img {
 .lead-verification {
   grid-column: 1 / -1;
   width: 100%;
-  min-height: 78px;
+  min-width: 0;
+}
+
+/* Ẩn huy hiệu reCAPTCHA v3 nổi ở góc phải (đè lên thanh gọi/Zalo trên mobile).
+   Mỗi form đã hiện widget v2 có logo + link Privacy/Terms của reCAPTCHA. */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+/* Khung giữ chỗ đúng bằng kích thước widget sau khi scale (set inline từ JS) */
+.lead-verification__frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.lead-verification__widget {
+  width: 304px;
+  height: 78px;
+  transform-origin: 0 0;
 }
 
 .lead-verification small {

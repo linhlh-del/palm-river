@@ -109,6 +109,16 @@
     grid-template-columns: 56% 44%;
     overflow: hidden;
   }
+
+  /* Grid ẩn overflow nên cột phải phải tự giới hạn chiều cao và tự cuộn,
+     nếu không phần dưới form (reCAPTCHA, nút gửi, cam kết) bị cắt mất
+     trên màn thấp như 1366x768. */
+  .panel {
+    max-height: 92vh;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 169, 97, 0.5) transparent;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -245,11 +255,11 @@
    min-width: 0 ở đây cũng là fix bắt buộc, tương tự .visual.
    ------------------------------------------------------------ */
 .panel {
-  padding: 2rem 1.75rem 1.75rem;
+  padding: 1.5rem 1.75rem 1.25rem;
   color: var(--color-text, #e9e7dd);
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.7rem;
   overflow-y: auto;
   overflow-x: hidden;
   min-width: 0;
@@ -280,7 +290,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
   min-width: 0;
 }
 
@@ -444,72 +454,40 @@
   filter: brightness(0) invert(1); /* icon trắng trên nền forest tối */
 }
 
-/* CHECKBOX GROUP — giữ chức năng chọn loại hình căn hộ */
-.checkboxGroup {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.55rem 1rem;
-  margin: 0.1rem 0 0.1rem;
+/* DROPDOWN loại hình căn hộ — cùng khung với input, mũi tên vàng */
+.form .select {
+  width: 100%;
   min-width: 0;
-}
-
-.checkboxItem {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-text, #e9e7dd);
-  font-size: 0.83rem;
+  box-sizing: border-box;
+  padding: 0.8rem 2.5rem 0.8rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-gold-line, rgba(201, 169, 97, 0.32));
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%23d2b57c' stroke-width='2' fill='none'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  color: var(--color-ink, #f3f1e7);
+  font-size: 0.9375rem;
+  font-family: var(--font-body-regular, "BeVietnamPro-Regular", sans-serif);
   cursor: pointer;
-  user-select: none;
-  font-family: var(--font-body, "BeVietnamPro-Light", sans-serif);
-  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
-.checkboxItem span:last-child {
-  min-width: 0;
-  overflow-wrap: break-word;
-  word-break: break-word;
+.form .select[data-empty="true"] {
+  color: var(--color-ink-muted, #c7cdbc);
 }
 
-.checkboxItem input[type="checkbox"] {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-  padding: 0;
-}
-
-.checkmark {
-  flex-shrink: 0;
-  width: 1.05rem;
-  height: 1.05rem;
-  border: 2px solid var(--color-gold, #d2b57c);
-  border-radius: 4px;
-  background: transparent;
-  position: relative;
-  transition: 0.2s;
-}
-
-.checkboxItem input[type="checkbox"]:checked + .checkmark {
-  background: var(--color-gold, #d2b57c);
+.form .select:focus {
+  outline: none;
   border-color: var(--color-gold, #d2b57c);
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
-.checkboxItem input[type="checkbox"]:checked + .checkmark::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 0px;
-  width: 5px;
-  height: 9px;
-  border: solid var(--color-forest-deep, #16200f);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.checkboxItem input[type="checkbox"]:focus-visible + .checkmark {
-  outline: 2px solid var(--color-gold, #d2b57c);
-  outline-offset: 2px;
+/* danh sách option do trình duyệt vẽ: nền sáng, chữ tối cho dễ đọc */
+.form .select option {
+  color: #16200f;
+  background-color: #fff;
 }
 
 /* ============================================================
@@ -539,18 +517,9 @@
   .panel {
     padding: 1.25rem 1rem 1.25rem;
   }
-
-  .checkboxGroup {
-    gap: 0.5rem 0.75rem;
-  }
-
-  .checkboxItem {
-    font-size: 0.75rem;
-  }
 }
 
-/* Màn rất hẹp (<400px): checklist/checkboxGroup 2 cột dễ bị bóp chật
-   -> chuyển checkboxGroup về 1 cột để chữ có đủ chỗ wrap thay vì tràn */
+/* Màn rất hẹp (<400px): thu nhỏ padding và cỡ chữ để không tràn */
 @media (max-width: 400px) {
   .modal {
     width: 96%;
@@ -561,13 +530,32 @@
     padding: 1rem 0.875rem 1.125rem;
   }
 
-  .checkboxGroup {
-    grid-template-columns: 1fr;
+  .checklist li,
+  .guarantees p {
+    font-size: 0.8rem;
+  }
+}
+
+/* Màn <=1023px có thanh lối tắt cố định 56px ở đáy (FloatingButtons, z-index
+   9999) đè lên popup: đẩy popup lên trên thanh và giới hạn chiều cao theo
+   phần màn hình còn lại để nội dung cuối form không bị che. */
+@media (max-width: 1023px) {
+  .modal {
+    top: calc(50% - 28px);
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
   }
 
-  .checklist li,
-  .guarantees p,
-  .checkboxItem {
-    font-size: 0.8rem;
+  .grid {
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+  }
+}
+
+/* 900–1023px: bố cục 2 cột, cột form tự cuộn nên cũng phải theo giới hạn mới */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .panel {
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
   }
 }

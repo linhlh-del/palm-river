@@ -168,7 +168,7 @@ export default function GetInfor({
                 className={styles.select}
               >
                 <option value="" disabled hidden>
-                  Chọn loại hình căn hộ (không bắt buộc)
+                  Chọn loại hình căn hộ
                 </option>
                 {APARTMENT_TYPES.map((type) => (
                   <option key={type} value={type}>
