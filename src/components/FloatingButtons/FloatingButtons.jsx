@@ -5,10 +5,22 @@ import { cmsSetting } from "../../cms/content";
 import { activateAllDeferredSections } from "../../utils/deferredSections";
 import zaloLogo from "../../assets/images/logo-zalo.webp";
 
+const formatPhoneDisplay = (value) => {
+  const display = String(value ?? "").trim();
+  const digits = display.replace(/\D/g, "");
+
+  if (digits.length !== 10 || !digits.startsWith("0")) return display;
+  return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`;
+};
+
 const PHONE_1_HREF = cmsSetting("site.contact.hotlineHref", "tel:0934483138");
-const PHONE_1_DISPLAY = cmsSetting("site.contact.hotline", "0934 483 138");
+const PHONE_1_DISPLAY = formatPhoneDisplay(
+  cmsSetting("site.contact.hotline", "0934 483 138"),
+);
 const PHONE_2_HREF = cmsSetting("site.contact.hotline2Href", "tel:0906757276");
-const PHONE_2_DISPLAY = cmsSetting("site.contact.hotline2", "0906 757 276");
+const PHONE_2_DISPLAY = formatPhoneDisplay(
+  cmsSetting("site.contact.hotline2", "0906 757 276"),
+);
 const ZALO_URL = cmsSetting(
   "site.contact.zaloUrl",
   "https://zalo.me/1717736678695240623",
