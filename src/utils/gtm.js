@@ -295,32 +295,25 @@ export function getGaClientId() {
 }
 
 /** Bộ 3 mã định danh ẩn danh của khách hiện tại để đính kèm vào lead & dataLayer. */
-export function getAnalyticsIdentity() {
+function getTagField(field) {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(""), 600);
+    function gtag() { dl().push(arguments); }
+    gtag("get", "G-0ESR0ZGDPK", field, value => {
+      clearTimeout(timer);
+      resolve(value == null ? "" : String(value));
+    });
+  });
+}
+
+export async function getAnalyticsIdentity() {
+  const [client, session] = await Promise.all([getTagField("client_id"), getTagField("session_id")]);
   return {
     visitor_id: getOrCreateVisitorId(),
     session_id: getOrCreateSessionId(),
-    ga_client_id: getGaClientId(),
+    ga_client_id: client || getGaClientId(),
+    ga_session_id: session,
   };
-}
-
-function syncIdentityToDataLayer() {
-  try {
-    const visitorId = getOrCreateVisitorId();
-    const sessionId = getOrCreateSessionId();
-    if (visitorId) {
-      // Lưu vào dataLayer model để mọi tag GA4 trong phiên đều đọc được user_id / visitor_id
-      dl().push({
-        user_id: visitorId,
-        visitor_id: visitorId,
-        session_id: sessionId || undefined,
-      });
-      if (typeof window.clarity === "function") {
-        window.clarity("set", "visitor_id", visitorId);
-      }
-    }
-  } catch {
-    /* noop */
-  }
 }
 
 /** Gọi 1 lần ở main.jsx */
@@ -328,7 +321,7 @@ export function initGtmEvents() {
   if (started || typeof window === "undefined") return;
   started = true;
   markInternalTraffic();
-  syncIdentityToDataLayer();
+  if (typeof window.clarity === "function") window.clarity("set", "visitor_id", getOrCreateVisitorId());
   document.addEventListener("click", onClick, { capture: true, passive: true });
   document.addEventListener("focusin", onFocusIn, { capture: true, passive: true });
   initSectionView();
@@ -357,15 +350,14 @@ export function pushGenerateLead({
   leadSource,
   leadId,
   visitorId,
-  sessionId,
+  gaSessionId,
   gaClientId,
   phone,
 }) {
   const phoneE164 = toE164(phone);
   const txId = leadId || uuid();
   const uid = visitorId || getOrCreateVisitorId();
-  const sid = sessionId || getOrCreateSessionId();
-  const cid = gaClientId || getGaClientId();
+  const cid = gaClientId;
 
   pushEvent("generate_lead", {
     form_type: normalizeFormType(formType),
@@ -373,9 +365,8 @@ export function pushGenerateLead({
     lead_source: leadSource || "(direct)",
     transaction_id: txId,
     lead_id: txId,
-    user_id: uid || undefined,
-    visitor_id: uid || undefined,
-    session_id: sid || undefined,
+    visitor_id: uid && uid !== cid ? uid : undefined,
+    ga_session_id: gaSessionId || undefined,
     ga_client_id: cid || undefined,
     user_data: phoneE164 ? { phone_number: phoneE164 } : undefined,
   });

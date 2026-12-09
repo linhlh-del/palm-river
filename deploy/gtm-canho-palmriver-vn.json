@@ -62,21 +62,6 @@
                     "value": "{{DLV - traffic_type}}"
                   }
                 ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameter",
-                    "value": "user_id"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameterValue",
-                    "value": "{{DLV - user_id}}"
-                  }
-                ]
               }
             ]
           }
@@ -199,12 +184,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "form_type"
+                    "value": "lead_id"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - form_type}}"
+                    "value": "{{DLV - lead_id}}"
                   }
                 ]
               },
@@ -214,12 +199,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "apartment_type"
+                    "value": "ga_client_id"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - apartment_type}}"
+                    "value": "{{DLV - ga_client_id}}"
                   }
                 ]
               },
@@ -229,42 +214,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "lead_source"
+                    "value": "ga_session_id"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - lead_source}}"
-                  }
-                ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameter",
-                    "value": "transaction_id"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameterValue",
-                    "value": "{{DLV - transaction_id}}"
-                  }
-                ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameter",
-                    "value": "user_id"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameterValue",
-                    "value": "{{DLV - user_id}}"
+                    "value": "{{DLV - ga_session_id}}"
                   }
                 ]
               },
@@ -280,21 +235,6 @@
                     "type": "TEMPLATE",
                     "key": "parameterValue",
                     "value": "{{DLV - visitor_id}}"
-                  }
-                ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameter",
-                    "value": "content_group"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameterValue",
-                    "value": "{{RT - content_group}}"
                   }
                 ]
               }
@@ -2246,6 +2186,78 @@
           }
         ],
         "notes": "Đổi tên nhóm ở đây, không cần sửa code. URL lạ (trang 404) → 'Khác'."
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "224",
+        "name": "DLV - lead_id",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "lead_id"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "225",
+        "name": "DLV - ga_client_id",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "ga_client_id"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "226",
+        "name": "DLV - ga_session_id",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "ga_session_id"
+          }
+        ]
       }
     ],
     "builtInVariable": [

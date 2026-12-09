@@ -3,6 +3,7 @@
 // 1. Cloudflare Worker (lead-webhook-worker) → Google Sheet & CMS
 // 2. Same-origin proxy (/__rever_intake) → Nginx / Vite dev server đính kèm X-Intake-Key ở tầng server (không lộ key ra browser)
 
+import { getRecaptchaToken } from "../utils/recaptcha";
 import { cmsLeadEndpoint } from "../cms/content";
 import { cmsTrack } from "../cms/tracker";
 import { getTrackingData, getClickIds } from "../utils/leadTracking";
@@ -167,6 +168,7 @@ async function sendToWorker(workerPayload) {
     let leadId = null;
     try {
       const data = await response.clone().json();
+      if (data?.duplicate) return { ok: true, duplicate: true };
       leadId = data?.id ?? data?.lead_id ?? data?.leadId ?? null;
     } catch {
       // webhook không trả JSON - dùng UUID
@@ -257,9 +259,9 @@ export async function submitLead(leadData) {
 
   const tracking = getTrackingData();
   const clickIds = getClickIds();
-  const identity = getAnalyticsIdentity();
-  const clientLeadId = createLeadId();
   const submittedAt = new Date().toISOString();
+  const [identity, token] = await Promise.all([getAnalyticsIdentity(), getRecaptchaToken()]);
+  const clientLeadId = createLeadId();
 
   const workerPayload = {
     // 3 trường trên form
@@ -293,6 +295,7 @@ export async function submitLead(leadData) {
     utm_term: tracking.utm_term || null,
 
     // Click ID quảng cáo (lưu 90 ngày) — để import offline conversion / báo ngược nguồn lead
+    clicked_at: clickIds.clicked_at,
     gclid: clickIds.gclid,
     gbraid: clickIds.gbraid,
     wbraid: clickIds.wbraid,
@@ -304,11 +307,12 @@ export async function submitLead(leadData) {
     lead_id: clientLeadId,
     visitor_id: identity.visitor_id || null,
     session_id: identity.session_id || null,
+    ga_session_id: identity.ga_session_id || null,
     ga_client_id: identity.ga_client_id || null,
   };
 
   const [workerResult, reverResult] = await Promise.all([
-    sendToWorker(workerPayload),
+    sendToWorker({ ...workerPayload, recaptcha_token: token }),
     sendToReverIntake(workerPayload),
   ]);
 
@@ -323,6 +327,8 @@ export async function submitLead(leadData) {
     };
   }
 
+  if (workerResult.duplicate) return { success: true };
+
   const finalLeadId =
     workerResult.leadId != null ? String(workerResult.leadId) : clientLeadId;
 
@@ -333,7 +339,7 @@ export async function submitLead(leadData) {
     leadSource: tracking.utm_source || channelOf(tracking, clickIds),
     leadId: finalLeadId,
     visitorId: identity.visitor_id,
-    sessionId: identity.session_id,
+    gaSessionId: identity.ga_session_id,
     gaClientId: identity.ga_client_id,
     phone: leadData.phone,
   });

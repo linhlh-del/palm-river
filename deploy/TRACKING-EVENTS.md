@@ -157,29 +157,9 @@ Website `canho-palmriver.vn` đang chạy **2 luồng đo lường song song** (
 
 ### 3.9. `generate_lead` *(Key Event chính + Google Ads Conversion)*
 - **Khi nào bắn:** **CHỈ bắn sau khi** `submitLead()` gửi dữ liệu tới Cloudflare Worker webhook (song song với Rever Lead Intake proxy `/__rever_intake`) và nhận về HTTP `2xx` thành công (`src/services/leadService.js`).
-- **Chống đếm trùng & Bảo mật PII:**
-  - Trang `/thank-you` **KHÔNG** bắn conversion (tránh khách F5 trang cảm ơn bị đếm trùng lead).
-  - Trước khi gửi webhook, `submitLead()` sinh một mã **`lead_id`** (UUID v4) dùng thống nhất cho cả **My Rever (`note` JSON & `custom_fields.lead_id`)**, **Worker / Google Sheet**, **`transaction_id` trên GA4** và **Order ID (`oid`) trên Google Ads** (nếu Worker trả về `id` riêng sẽ ưu tiên dùng `id` đó).
-  - Đồng bộ bộ định danh ẩn danh **`user_id` / `visitor_id`** (`cms_vid`), **`session_id`** (`cms_sid`) và **`ga_client_id`** (đọc từ cookie `_ga`) vào cả `dataLayer`, Clarity Custom Tags lẫn JSON `note` của lead trên My Rever để tra ngược hành trình 1-1.
-  - Gửi kèm `user_data: { phone_number: "+84..." }` (chuẩn E.164) phục vụ **Google Ads Enhanced Conversions** (GTM tự hash SHA-256), sau đó lập tức xoá `user_data: undefined` khỏi model `dataLayer` để không rò rỉ SĐT sang các tag sau.
-  - Trên GA4, tag này đồng thời gắn User Property `has_lead = "yes"`.
-- **Tham số đẩy vào `dataLayer` & gửi lên GA4:**
-  - `form_type`: `"section"` | `"popup"` | `"bang-gia"` | `"footer_news"`.
-  - `apartment_type`: loại căn hộ khách chọn (vd. `"Căn hộ 2 PN, Duplex"`, hoặc rỗng nếu không chọn).
-  - `lead_source`: ưu tiên `utm_source` (first-touch); nếu không có thì suy ra từ click ID / referrer (`google_ads`, `facebook`, `tiktok`, `organic`, hostname referrer, hoặc `(direct)`).
-  - `transaction_id` (và `lead_id`): mã UUID duy nhất của lượt gửi lead — khớp 100% với `lead_id` lưu trên My Rever & Google Ads `oid`.
-  - `user_id` & `visitor_id`: mã định danh trình duyệt ẩn danh (`cms_vid` trong `localStorage`) — đã được đẩy sẵn vào `dataLayer` ngay từ đầu phiên (`initGtmEvents()`) cho mọi event trước đó.
-  - `session_id`: mã phiên truy cập hiện tại (`cms_sid` trong `sessionStorage`, TTL 30 phút).
-  - `ga_client_id`: mã Client ID gốc của GA4 đọc từ cookie `_ga` (vd. `"1718681953.1796639032"`).
-  - *(User Property)* `has_lead = "yes"`.
-- **Use cases:**
-  - **Đo KPI chính xác 100% khớp Google Sheet / My Rever:** vì chỉ bắn khi webhook lưu thành công, loại bỏ hoàn toàn lead ảo do bấm submit lỗi hoặc F5 trang `/thank-you`.
-  - **Tra ngược 100% hành trình của từng khách hàng để lại SĐT:** từ 1 lead trên My Rever, lấy `ga_client_id` hoặc `visitor_id` tra trên GA4 **User Explorer** / **CMS Analytics** / **Microsoft Clarity** để biết khách đó vào từ bài viết nào, xem những section nào, cuộn bao nhiêu % trước khi chốt form (xem chi tiết mục 7).
-  - **Tối ưu thuật toán máy học Google Ads (Smart Bidding / Enhanced Conversions):** Google Ads nhận được chuyển đổi thật kèm SĐT hash và `transaction_id`, giúp tăng độ khớp chuyển đổi và giảm giá CPL.
-  - **Phân tích sản phẩm khách quan tâm:** dùng chiều `apartment_type` để biết khách từ kênh nào đang hỏi nhiều 1PN / 2PN / 3PN / Duplex.
-  - **Loại trừ remarketing cho khách đã để lại số:** dùng User Property `has_lead = yes` trong GA4 tạo Audience để loại trừ khách đã gửi form khỏi các chiến dịch quảng cáo bám đuổi (tiết kiệm ngân sách Ads).
-
----
+- GTM map các tham số sự kiện `lead_id`, `ga_client_id`, `ga_session_id` và `visitor_id` khi khác `ga_client_id`. Các sự kiện khác tiếp tục gửi thông tin tương tác riêng.
+- Google Ads dùng `transaction_id = lead_id` cho Order ID và `user_data` cho Enhanced Conversions. Tag GA4 duy trì user property `has_lead`.
+- Trang cảm ơn và phản hồi Worker đánh dấu trùng số điện thoại không phát thêm chuyển đổi.
 
 ### 3.10. `web_vitals`
 - **Khi nào bắn:** Tự động đo 3 chỉ số **Core Web Vitals** từ trình duyệt người dùng thật (RUM) thông qua thư viện `web-vitals`:
@@ -202,7 +182,7 @@ Website `canho-palmriver.vn` đang chạy **2 luồng đo lường song song** (
 Trong GA4 (**Explore → Funnel exploration**), bạn có thể dựng 4 phễu tiêu chuẩn sau từ bộ event trên:
 
 1. **Phễu Form trên trang chủ:**  
-   `page_view` (`content_group = Trang chủ`) → `section_view` (`lien-he`) → `form_start` (`form_type = section`) → `generate_lead` (`form_type = section`)  
+   `page_view` (`content_group = Trang chủ`) → `section_view` (`lien-he`) → `form_start` (`form_type = section`) → `generate_lead`  
    *Mục đích:* Xem khách có cuộn xuống tới form cuối trang không, và tỷ lệ hoàn tất form.
 
 2. **Phễu Popup / Bảng Giá:**  
@@ -214,7 +194,7 @@ Trong GA4 (**Explore → Funnel exploration**), bạn có thể dựng 4 phễu 
    *Mục đích:* Đo nhóm khách không thích điền form mà liên hệ trực tiếp với sale.
 
 4. **Phễu Content SEO (Tin tức → Lead):**  
-   `page_view` (`content_group = Tin tức - bài viết`) → `scroll` (`percent_scrolled = 50` hoặc `75`) → `form_start` (`form_type = footer_news`) → `generate_lead` (`form_type = footer_news`)  
+   `page_view` (`content_group = Tin tức - bài viết`) → `scroll` (`percent_scrolled = 50` hoặc `75`) → `form_start` (`form_type = footer_news`) → `generate_lead`  
    *Mục đích:* Chứng minh bài viết SEO nào thực sự đọc sâu và mang về lead.
 
 ---
@@ -237,11 +217,9 @@ Mỗi lần khách gửi form, website gửi **song song** tới 2 đích:
 2. **Same-origin Proxy (`POST /__rever_intake`)** → Nginx (Production VPS, đọc khoá từ `/etc/nginx/snippets/rever-intake-key.conf` `chmod 600`) hoặc Vite dev proxy (`REVER_INTAKE_KEY` server-only) tự đính kèm header `X-Intake-Key` ở tầng server và chuyển tiếp tới **Rever Lead Intake API** (`/api/lead-distribution/public/lead/intake`) — **không lộ API key hay URL nội bộ ra trình duyệt**.
 
 Ngoài thông tin liên hệ (`name` tự động tách `last_name` + `first_name`, `phone` chuẩn hoá `0xxxxxxxxx`, `email`, `nhu_cau`, `source`), payload luôn đính kèm:
-- **Bộ 4 mã định danh xuyên suốt:** `lead_id`, `visitor_id`, `session_id`, `ga_client_id`.
-- **First-touch UTM:** `utm_source`, `utm_campaign`, `utm_medium`, `utm_content`, `utm_term`, `source_url` (URL lần đầu khách vào site).
-- **Ngữ cảnh hiện tại:** `page_url`, `referrer`, `form_type`, `submitted_at`.
-- **Click ID quảng cáo (lưu 90 ngày):** `gclid`, `gbraid`, `wbraid`, `ttclid`, `fbclid` — dùng để đối soát nguồn lead và **import Offline Conversion** (lead chất lượng / đã cọc) ngược lại lên Google Ads, Meta, TikTok.
-- **Trên My Rever ("Ghi chú thêm về lead" — trường `note`):** toàn bộ các trường không có ô hiển thị riêng trên popup My Rever (`lead_id`, `visitor_id`, `session_id`, `ga_client_id`, `timestamp`, `submitted_at`, `form_type`, `message`, `source_url`, `utm_term`, `page_url`, `referrer`, Click IDs...) được đóng gói dạng **JSON chuẩn (`JSON.stringify(..., null, 2)`)** lưu trực tiếp vào `note`.
+- Dùng `lead_id` chung giữa API, Sheet và GA4. Rever nhận mã đối soát trong `custom_fields`.
+- Cookie first-party giữ bộ `gclid`, `gbraid`, `wbraid` của lượt click Google Ads mới nhất trong tối đa 90 ngày. `clicked_at` là thời điểm landing page lần đầu thấy mã. `submitted_at` ghi lúc bấm gửi.
+- Cấu hình public site key v3 qua `VITE_RECAPTCHA_SITE_KEY` khi build và secret `RECAPTCHA_SECRET_KEY` tại Worker. Worker kiểm tra token, action và hostname, ghi điểm đã xác minh vào Sheet. Nếu thiếu cấu hình hoặc xác minh lỗi, ô điểm để trống và khách vẫn gửi được form.
 
 ---
 
@@ -262,51 +240,9 @@ Luồng này phục vụ riêng cho **Dashboard trong `landing-cms`** (không g�
 
 ## 7. Định danh Xuyên suốt & Hướng dẫn Tra ngược Hành trình của Từng Lead
 
-Ngay khi khách truy cập trang (`initGtmEvents()`), hệ thống cấp/đọc bộ định danh ẩn danh và giữ xuyên suốt cho tới lúc khách gửi form (`submitLead()`). Khi mở một lead trên **My Rever** (ô *Ghi chú thêm về lead* dạng JSON), bạn sẽ thấy 4 mã ở ngay đầu JSON:
+Từ dòng trong `RAW_LEAD`, dùng `lead_id` để đối chiếu sự kiện `generate_lead`. Cặp `ga_client_id` và `ga_session_id` xác định trình duyệt và phiên GA4 khi Google tag có dữ liệu. `visitor_id` liên kết với CMS. Mã phiên CMS `session_id` được lưu riêng.
 
-```json
-{
-  "lead_id": "d3b1c398-ba60-46b9-8636-bc85d4752dca",
-  "visitor_id": "8f14e45f-ceea-467a-a837-52019372a1b4",
-  "session_id": "2c91a01b-7d3e-4f12-9a10-6182c9e01f22",
-  "ga_client_id": "1718681953.1796639032",
-  ...
-}
-```
-
-### 7.1. Bảng đối chiếu 4 mã định danh trên các hệ thống
-
-| Mã trong `note` (My Rever / Worker) | Nguồn sinh / Lưu trữ ở trình duyệt | Hệ thống Analytics tương ứng | Dùng để tra cứu thông tin gì? |
-|---|---|---|---|
-| **`ga_client_id`** | Cookie `_ga` của GA4 (`GA1.1.<cid>` → `<cid>`) | **Google Analytics 4** (*Effective user ID / App-instance ID*) | Tra **ngay lập tức** trên **GA4 → Explore → User Explorer** (không phụ thuộc cấu hình GTM) để xem toàn bộ lịch sử các phiên, bài viết đã đọc, `section_view`, `% scroll`, `click_cta` trước khi điền form. |
-| **`visitor_id`** | `localStorage['cms_vid']` (UUID v4) | **GA4 (`user_id` & `visitor_id`)** · **CMS Supabase (`cms_events.visitor_id`)** · **Microsoft Clarity** | Định danh xuyên phiên: khớp 1-1 với `user_id` trong `dataLayer` của GTM, bảng `cms_events` của CMS, và Custom Tag `visitor_id` trên Clarity. |
-| **`session_id`** | `sessionStorage['cms_sid']` (TTL 30 phút) | **CMS Supabase (`cms_events.session_id`)** · `dataLayer` | Lọc chính xác các hành động diễn ra trong đúng **phiên chuyển đổi** mà khách gửi lead. |
-| **`lead_id`** | UUID v4 sinh cho mỗi lần submit form | **GA4 (`transaction_id`)** · **Google Ads (`oid`)** · **Clarity (`lead_id`)** | Đối soát đúng 1-1 lượt chuyển đổi `generate_lead` trên GA4, Order ID trên Google Ads Conversion, và bản ghi hình thao tác trên Microsoft Clarity. |
-
-### 7.2. Cấu hình GTM để GA4 hiển thị `user_id` chính thức
-*(Đã cập nhật sẵn trong file mẫu [`deploy/gtm-canho-palmriver-vn.json`](./gtm-canho-palmriver-vn.json))*:
-1. Trong GTM (`GTM-56ZJ56CW`) → **Variables → User-Defined Variables**: tạo 2 biến Data Layer Variable (Version 2):
-   - `DLV - user_id` → Data Layer Variable Name: `user_id`
-   - `DLV - visitor_id` → Data Layer Variable Name: `visitor_id`
-2. Mở tag **`Google tag - GA4`** → mục **Configuration Settings** → thêm dòng:
-   - Parameter: `user_id` | Value: `{{DLV - user_id}}`
-3. Mở tag **`GA4 event - generate_lead`** → mục **Event Parameters** → thêm:
-   - `user_id` = `{{DLV - user_id}}`
-   - `visitor_id` = `{{DLV - visitor_id}}` *(đăng ký thêm Event Custom Dimension `visitor_id` trong GA4 Admin → Custom definitions nếu muốn xuất cột `visitor_id` trong bảng báo cáo chuẩn)*.
-4. Trong **GA4 Admin → Data collection and modification → Data collection**: bật công tắc **User-ID** và chọn **Reporting identity = Blended** (hoặc *Observed*).
-
-### 7.3. Cách tra ngược hành trình 1 Lead thực tế (3 cách)
-- **Cách 1 — Trên GA4 (User Explorer):**
-  1. Copy `ga_client_id` (hoặc `visitor_id` sau khi bật `user_id` trên GTM) từ ô `note` của lead trên My Rever.
-  2. Vào **GA4 → Explore → tạo báo cáo User Explorer**.
-  3. Tìm theo `Effective user ID` khớp giá trị trên → bấm vào dòng user để mở timeline chi tiết từng giây (`page_view` → `section_view` → `scroll` → `popup_open` → `form_start` → `generate_lead`).
-- **Cách 2 — Xem lại Video thao tác thật trên Microsoft Clarity (`ytft1y7ooe`):**
-  1. Mở project Clarity của `canho-palmriver.vn` → **Recordings → Filters → Custom tags**.
-  2. Chọn tag `lead_id` (hoặc `visitor_id`) và dán mã từ My Rever vào → xem lại toàn bộ video khách di chuột, đọc mục nào, ngập ngừng ở đâu.
-- **Cách 3 — Truy vấn trên Supabase CMS (`cms_events`):**
-  - Lọc bảng `public.cms_events` theo `project_id = 'palm-river-mkt'` và `visitor_id = '<visitor_id>'` (hoặc `session_id = '<session_id>'`), sắp xếp theo `created_at ASC` để xem đầy đủ chuỗi sự kiện.
-
----
+Trên container đang dùng, cập nhật các biến Data Layer Variable và tag GA4 tương ứng theo `gtm-canho-palmriver-vn.json`. Kiểm tra Workspace Changes trước khi publish để bảo toàn các thay đổi live về remarketing.
 
 ## 8. Checklist kiểm tra nhanh (QA)
 
@@ -316,7 +252,5 @@ Ngay khi khách truy cập trang (`initGtmEvents()`), hệ thống cấp/đọc 
    - Thấy 4 request remarketing `rmkt/collect/18452588009`, `…592122`, `…594312`, `…714254`.
    - Khi gửi form: request `POST /__rever_intake` trả `200 {"status":"queued"}` và **tuyệt đối không có header `X-Intake-Key`** ở phía trình duyệt.
 3. **Kiểm tra `dataLayer` & định danh trong Console:**
-   - Gõ `dataLayer` ngay khi mở trang: thấy object chứa `{ user_id: "<uuid>", visitor_id: "<uuid>", session_id: "<uuid>" }` trùng khớp với `localStorage.getItem('cms_vid')`.
-   - Sau khi gửi form thành công: thấy event `generate_lead` có đầy đủ `transaction_id`, `lead_id`, `user_id`, `visitor_id`, `session_id`, `ga_client_id`, khớp 100% với JSON trong trường `note` của lead trên My Rever.
-4. **Kiểm tra trên GA4 DebugView (khi bật GTM Preview):**
-   - Đảm bảo các Custom Dimensions (`form_type`, `cta_location`, `cta_text`, `link_url`, `outbound`, `section_id`, `apartment_type`, `lead_source`, `percent_scrolled`, `metric_name`, `metric_rating`, `visitor_id`, User `has_lead`), `user_id` và Custom Metric (`metric_value`) nhận đúng giá trị.
+   - Trong GTM Preview, kiểm tra danh sách tham số GA4 của `generate_lead`, mã phiên GA4, điều kiện bỏ `visitor_id` trùng, và Order ID của Google Ads.
+4. Đối chiếu `lead_id` với dòng Sheet, kiểm tra click ID và thời điểm đã lưu sau khi người dùng đổi trang.

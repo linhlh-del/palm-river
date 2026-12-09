@@ -95,32 +95,70 @@ function readClickIds() {
   }
 }
 
-/** Gọi 1 lần khi app khởi động. */
-export function captureClickIds() {
+const GOOGLE_KEYS = ["gclid", "gbraid", "wbraid"];
+const CLICK_COOKIE = "pr_google_click";
+let currentClick;
+
+function savedGoogleClick(stored) {
+  const candidates = [currentClick];
   try {
-    const params = new URLSearchParams(window.location.search);
-    const stored = readClickIds();
-    let changed = false;
-    for (const key of CLICK_ID_KEYS) {
-      const v = params.get(key);
-      if (v) {
-        stored[key] = { v: v.slice(0, 500), t: Date.now() };
-        changed = true;
-      }
+    const match = document.cookie.match(/(?:^|;\s*)pr_google_click=([^;]+)/);
+    if (match) candidates.push(JSON.parse(decodeURIComponent(match[1])));
+  } catch { /* cookie unavailable */ }
+
+  // Older versions stored each ID separately.
+  const latest = Math.max(...GOOGLE_KEYS.map(key => stored[key]?.t || 0));
+  if (latest) {
+    const legacy = { t: latest };
+    for (const key of GOOGLE_KEYS) {
+      if (stored[key]?.t === latest) legacy[key] = stored[key].v;
     }
-    if (changed || Object.keys(stored).length) {
-      localStorage.setItem(CLICK_ID_STORAGE, JSON.stringify(stored));
-    }
-  } catch {
-    // localStorage bị chặn - bỏ qua
+    candidates.push(legacy);
   }
+  return candidates.filter(click => click?.t > Date.now() - CLICK_ID_TTL)
+    .sort((a, b) => b.t - a.t)[0];
 }
 
-/** { gclid, gbraid, wbraid, ttclid, fbclid } — giá trị còn hạn, thiếu thì null. */
+export function captureClickIds() {
+  const params = new URLSearchParams(window.location.search);
+  const stored = readClickIds();
+  const previous = savedGoogleClick(stored);
+  if (GOOGLE_KEYS.some(key => params.get(key))) {
+    const click = {};
+    for (const key of GOOGLE_KEYS) {
+      click[key] = params.get(key)?.slice(0, 500) || null;
+    }
+    const same = GOOGLE_KEYS.every(key => click[key] === (previous?.[key] || null));
+    click.t = same ? previous.t : Date.now();
+    currentClick = click;
+    for (const key of GOOGLE_KEYS) {
+      if (click[key]) stored[key] = { v: click[key], t: click.t };
+      else delete stored[key];
+    }
+    try {
+      const age = Math.ceil((click.t + CLICK_ID_TTL - Date.now()) / 1000);
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = CLICK_COOKIE + "=" + encodeURIComponent(JSON.stringify(click))
+        + "; Path=/; SameSite=Lax; Max-Age=" + age + secure;
+    } catch { /* keep storage and memory fallbacks */ }
+  }
+  for (const key of ["ttclid", "fbclid"]) {
+    if (params.get(key)) stored[key] = { v: params.get(key).slice(0, 500), t: Date.now() };
+  }
+  try {
+    localStorage.setItem(CLICK_ID_STORAGE, JSON.stringify(stored));
+  } catch { /* storage unavailable */ }
+}
+
 export function getClickIds() {
   const stored = readClickIds();
-  const params = new URLSearchParams(window.location.search);
-  const out = {};
-  for (const key of CLICK_ID_KEYS) out[key] = params.get(key) || stored[key]?.v || null;
-  return out;
+  const click = savedGoogleClick(stored);
+  return {
+    gclid: click?.gclid || null,
+    gbraid: click?.gbraid || null,
+    wbraid: click?.wbraid || null,
+    clicked_at: click ? new Date(click.t).toISOString() : null,
+    ttclid: stored.ttclid?.v || null,
+    fbclid: stored.fbclid?.v || null,
+  };
 }
