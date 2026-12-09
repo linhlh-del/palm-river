@@ -241,7 +241,7 @@ export default function CSBH() {
               <div className={styles.BtnGetInfo_152_141}>
                 <button
                   type="submit"
-                  className={styles.Btn_152_170}
+                  className={`${styles.Btn_152_170} pr-cta-shine`}
                   disabled={loading}
                   style={{
                     opacity: loading ? 0.6 : 1,

@@ -250,7 +250,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
               </div>
 
               <LeadVerification validUntil={validUntil} onVerified={setValidUntil} />
-              <button type="submit" disabled={loading || !validUntil}>
+              <button type="submit" className="pr-cta-shine" disabled={loading || !validUntil}>
                 {loading ? "ĐANG GỬI..." : "Đăng ký nhận thông tin"}
               </button>
 

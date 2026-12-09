@@ -32,6 +32,61 @@
   width: 100%;
 }
 
+.pr-cta-shine {
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 0 3px rgba(210, 181, 124, 0.25));
+}
+
+.pr-cta-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.48) 50%,
+    transparent 62%
+  );
+  background-size: 250% 100%;
+  background-position: 100% center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.pr-cta-shine:hover:not(:disabled),
+.pr-cta-shine:focus-visible:not(:disabled) {
+  filter: drop-shadow(0 0 10px rgba(210, 181, 124, 0.55));
+}
+
+.pr-cta-shine:disabled {
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pr-cta-shine:hover:not(:disabled)::after,
+  .pr-cta-shine:focus-visible:not(:disabled)::after,
+  .pr-cta-shine:active:not(:disabled)::after {
+    animation: pr-cta-shine-sweep 1s ease-out 1 both;
+  }
+}
+
+@keyframes pr-cta-shine-sweep {
+  0% {
+    background-position: 100% center;
+    opacity: 0;
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    background-position: 0% center;
+    opacity: 0;
+  }
+}
+
 /* Các section dùng chiều cao tự nhiên theo nội dung (chỉ Hero và Mặt bằng tổng thể giữ full viewport) */
 .pr-section-screen {
   width: 100%;

@@ -182,7 +182,7 @@ export default function Header({ onOpenModal, variant = "full" }) {
             </nav>
 
             {/* Desktop CTA */}
-            <button className="hd__cta" onClick={handleCTA}>
+            <button className="hd__cta pr-cta-shine" onClick={handleCTA}>
               NHẬN BÁO GIÁ
             </button>
 
@@ -199,7 +199,7 @@ export default function Header({ onOpenModal, variant = "full" }) {
         )}
 
         {isMinimal && (
-          <button className="hd__cta hd__cta--minimal" onClick={handleCTA}>
+          <button className="hd__cta hd__cta--minimal pr-cta-shine" onClick={handleCTA}>
             NHẬN BÁO GIÁ
           </button>
         )}
@@ -230,7 +230,7 @@ export default function Header({ onOpenModal, variant = "full" }) {
           </nav>
 
           {/* CTA */}
-          <button className="hd__mobile-cta" onClick={handleCTA}>
+          <button className="hd__mobile-cta pr-cta-shine" onClick={handleCTA}>
             NHẬN BÁO GIÁ
           </button>
 

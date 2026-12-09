@@ -121,7 +121,7 @@ export default function TopicPage({ onOpenModal }) {
             <div className="pr-topic__actions" data-cta-location={`topic_hero_${topic.sectionId}`}>
               <button
                 type="button"
-                className="pr-topic__cta-primary"
+                className="pr-topic__cta-primary pr-cta-shine"
                 onClick={onOpenModal}
                 data-cta-name="topic_hero_register"
               >

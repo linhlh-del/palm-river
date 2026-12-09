@@ -253,7 +253,7 @@ export default function FloatingButtons({ onOpenModal }) {
         <button
           type="button"
           onClick={onOpenModal}
-          className={`${styles.fb__btn} ${styles["fb__btn--price"]}`}
+          className={`${styles.fb__btn} ${styles["fb__btn--price"]} pr-cta-shine`}
           title="Nhận bảng giá"
           aria-label="Nhận bảng giá dự án"
           data-cta-name="floating_price"
@@ -385,7 +385,7 @@ export default function FloatingButtons({ onOpenModal }) {
               data-cta-name="sticky_price"
               data-cta-location="floating"
               aria-label="Nhận thông tin dự án"
-              className={`${styles.fb__barItem} ${styles.fb__barCta}`}
+              className={`${styles.fb__barItem} ${styles.fb__barCta} pr-cta-shine`}
             >
               <DocIcon width="22" height="22" aria-hidden="true" />
             </button>

@@ -624,7 +624,7 @@ export default function TienIch() {
 
                 <button
                   type="button"
-                  className="btn-cta-quote"
+                  className="btn-cta-quote pr-cta-shine"
                   onClick={handleOpenQuote}
                 >
                   Đăng ký nhận báo giá

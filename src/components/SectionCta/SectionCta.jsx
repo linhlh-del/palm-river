@@ -16,7 +16,7 @@ export default function SectionCta({
   return (
     <Link
       to={to}
-      className="pr-scta-pill"
+      className="pr-scta-pill pr-cta-shine"
       data-cta-location={ctaLocation}
       data-cta-name={`topic_${ctaLocation}`}
     >

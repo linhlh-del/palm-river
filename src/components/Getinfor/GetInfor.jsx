@@ -177,7 +177,7 @@ export default function GetInfor({
             </div>
 
             <LeadVerification validUntil={validUntil} onVerified={setValidUntil} />
-            <button type="submit" className={styles.btn} disabled={loading || !validUntil}>
+            <button type="submit" className={`${styles.btn} pr-cta-shine`} disabled={loading || !validUntil}>
               {loading ? "ĐANG GỬI..." : "NHẬN THÔNG TIN"}
             </button>
           </form>

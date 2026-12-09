@@ -427,7 +427,9 @@ export default function CanHo({ onOpenModal }) {
 
         {/* CTA */}
         <div className={styles.cta}>
-          <button onClick={() => onOpenModal?.()}>NHẬN BÁO GIÁ CHI TIẾT</button>
+          <button className="pr-cta-shine" onClick={() => onOpenModal?.()}>
+            NHẬN BÁO GIÁ CHI TIẾT
+          </button>
         </div>
 
         {/* Zoom Modal */}

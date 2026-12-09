@@ -78,7 +78,7 @@ export default function MapPrimeLocation({ showTopicLink = true }) {
       {/* Cụm nút Google Maps + Xem chi tiết vị trí */}
       <div className="btn-gg-map" data-cta-location="vi-tri">
         {showTopicLink && (
-          <Link to="/vi-tri" className="btn-gg-detail" data-cta-name="topic_vi_tri">
+          <Link to="/vi-tri" className="btn-gg-detail pr-cta-shine" data-cta-name="topic_vi_tri">
             Xem chi tiết →
           </Link>
         )}

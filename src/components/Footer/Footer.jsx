@@ -83,7 +83,7 @@ export default function Footer({ onOpenModal }) {
               {cmsText('footer.title', COPY['footer.title'])}
             </h3>
             <a
-              className="pn-subscribe-btn"
+              className="pn-subscribe-btn pr-cta-shine"
               href="#"
               onClick={handleSubscribeClick}
             >
