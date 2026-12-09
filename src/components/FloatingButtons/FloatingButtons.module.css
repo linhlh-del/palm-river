@@ -125,101 +125,14 @@
 }
 
 /* ════════════════════════════════════════
-   DUAL HOTLINE POPOVER (chỉ icon call + 2 số)
+   PHONE 2 BUTTON (giống hệt Call 1 cả kích thước & hiệu ứng động, chỉ khác màu)
 ════════════════════════════════════════ */
-.fb__phoneGroup {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fb__phoneGroup .fb__btn--phone {
-  border: none;
-}
-
-.fb__phoneMenu {
-  position: absolute;
-  right: calc(100% + 12px);
-  top: 50%;
-  transform: translate(10px, -50%);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 168px;
-  padding: 8px;
-  border-radius: 12px;
-  background: rgba(16, 33, 22, 0.96);
-  border: 1px solid rgba(210, 181, 124, 0.45);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease,
-    visibility 0.2s ease;
-}
-
-/* Cầu nối vô hình giữa nút gọi và menu để rê chuột sang không bị tắt */
-.fb__phoneMenu::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: -14px;
-  width: 16px;
-}
-
-.fb__phoneGroup:hover .fb__phoneMenu,
-.fb__phoneGroup:focus-within .fb__phoneMenu,
-.fb__phoneGroup--open .fb__phoneMenu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate(0, -50%);
-}
-
-.fb__phoneItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #f4dfae;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid transparent;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.fb__phoneItem:hover,
-.fb__phoneItem:focus-visible {
-  background: rgba(210, 181, 124, 0.16);
-  border-color: rgba(210, 181, 124, 0.5);
-  color: #fff;
-}
-
-.fb__phoneItemIcon {
-  width: 18px;
-  height: 18px;
-  color: #d3a769;
-  flex-shrink: 0;
-}
-
-.fb__phoneItem strong {
-  font-family: "BeVietnamPro-Regular", sans-serif;
-  font-size: 14px;
-  color: inherit;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+.fb__btn--phone2 {
+  --phone-bg: #0f766e;
+  --phone-shadow: 0 4px 20px rgba(15, 118, 110, 0.5);
+  --phone-hover-shadow: 0 6px 28px rgba(15, 118, 110, 0.65);
+  --phone-ring: rgba(20, 184, 166, 0.55);
+  --phone-ring-muted: rgba(20, 184, 166, 0.35);
 }
 
 /* ════════════════════════════════════════
@@ -315,35 +228,12 @@
     color: #fff;
   }
 
-  .fb__phoneSheetList {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .fb__sheetPhoneLink {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(210, 181, 124, 0.45);
-    background: rgba(211, 167, 105, 0.14);
-    color: #f4dfae;
-    text-decoration: none;
-    font-family: "BeVietnamPro-Regular", sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-  }
-
   .fb__barGrid {
     margin: 0;
     padding: 0;
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
 
   .fb__barItem {
@@ -363,6 +253,16 @@
   .fb__barItem--active {
     background: rgba(210, 181, 124, 0.16);
     color: #fff;
+  }
+
+  .fb__barCall1 {
+    background: rgba(211, 167, 105, 0.2);
+    color: #f4dfae;
+  }
+
+  .fb__barCall2 {
+    background: #0f766e;
+    color: #ffffff;
   }
 
   .fb__barZalo {
@@ -395,11 +295,20 @@
    PHONE BUTTON
 ════════════════════════════════════════ */
 .fb__btn--phone {
+  --phone-bg: #d3a769;
+  --phone-shadow: 0 4px 20px rgba(211, 167, 105, 0.5);
+  --phone-hover-shadow: 0 6px 28px rgba(211, 167, 105, 0.65);
+  --phone-ring: rgba(211, 167, 105, 0.55);
+  --phone-ring-muted: rgba(211, 167, 105, 0.35);
+}
+
+.fb__btn--phone,
+.fb__btn--phone2 {
   width: 56px;
   height: 56px;
-  background: #d3a769;
+  background: var(--phone-bg);
   color: #e0edc9;
-  box-shadow: 0 4px 20px rgba(211, 167, 105, 0.5);
+  box-shadow: var(--phone-shadow);
 }
 
 /* Wobble animation */
@@ -457,28 +366,44 @@
   animation: fb-phone-glow 2.2s ease-in-out infinite;
 }
 
-.fb__btn--phone .fb__icon {
+.fb__btn--phone .fb__icon,
+.fb__btn--phone2 .fb__icon {
   animation: fb-phone-wobble 2.2s ease-in-out infinite;
 }
 
-.fb__btn--phone .fb__ring--1 {
-  border: 2px solid rgba(211, 167, 105, 0.55);
+.fb__btn--phone .fb__ring--1,
+.fb__btn--phone2 .fb__ring--1 {
+  border: 2px solid var(--phone-ring);
   animation: fb-phone-ring 2.2s ease-out infinite;
 }
 
-.fb__btn--phone .fb__ring--2 {
-  border: 2px solid rgba(211, 167, 105, 0.35);
+.fb__btn--phone .fb__ring--2,
+.fb__btn--phone2 .fb__ring--2 {
+  border: 2px solid var(--phone-ring-muted);
   animation: fb-phone-ring 2.2s ease-out infinite;
   animation-delay: 0.7s;
 }
 
-.fb__btn--phone:hover {
+.fb__btn--phone:hover,
+.fb__btn--phone:focus-visible,
+.fb__btn--phone2:hover,
+.fb__btn--phone2:focus-visible {
   animation-play-state: paused;
   transform: scale(1.12);
-  box-shadow: 0 6px 28px rgba(211, 167, 105, 0.65);
+  box-shadow: var(--phone-hover-shadow);
 }
 
-.fb__btn--phone:hover .fb__icon {
+.fb__btn--phone:hover .fb__icon,
+.fb__btn--phone:focus-visible .fb__icon,
+.fb__btn--phone2:hover .fb__icon,
+.fb__btn--phone2:focus-visible .fb__icon {
+  animation-play-state: paused;
+}
+
+.fb__btn--phone:hover .fb__ring--1,
+.fb__btn--phone:focus-visible .fb__ring--1,
+.fb__btn--phone2:hover .fb__ring--1,
+.fb__btn--phone2:focus-visible .fb__ring--1 {
   animation-play-state: paused;
 }
 
@@ -720,6 +645,7 @@
 }
 
 .fb__btn--phone .fb__ring--2,
+.fb__btn--phone2 .fb__ring--2,
 .fb__btn--zalo .fb__ring--2,
 .fb__btn--zalo .fb__ring--3,
 .fb__btn--price .fb__ring--2 {

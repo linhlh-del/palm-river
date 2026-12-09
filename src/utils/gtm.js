@@ -86,7 +86,13 @@ function onClick(ev) {
     if (!el) return;
     lastCtaLocation = ctaLocationOf(el);
     const href = el.getAttribute("href") || "";
-    if (/^tel:/i.test(href)) pushEvent("click_call", { cta_location: lastCtaLocation });
+    if (/^tel:/i.test(href)) {
+      pushEvent("click_call", {
+        cta_location: lastCtaLocation,
+        cta_text: el.dataset.phone || href.replace(/^tel:/i, ""),
+        link_url: href,
+      });
+    }
     else if (/zalo\.me/i.test(href)) pushEvent("click_zalo", { cta_location: lastCtaLocation });
     else if (!(el.type === "submit" && el.form)) {
       // Các nút / link còn lại: menu, Bảng giá, Đăng ký, xem tin tức, link ngoài…

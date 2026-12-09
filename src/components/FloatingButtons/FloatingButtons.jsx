@@ -82,9 +82,7 @@ function ShortcutIcon({ name, className }) {
 
 export default function FloatingButtons({ onOpenModal }) {
   const [showTop, setShowTop] = useState(false);
-  const [desktopPhoneOpen, setDesktopPhoneOpen] = useState(false);
-  const [mobileSheet, setMobileSheet] = useState(null); // null | "explore" | "phone"
-  const desktopPhoneRef = useRef(null);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const mobileBarRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -107,30 +105,16 @@ export default function FloatingButtons({ onOpenModal }) {
     };
   }, []);
 
-  // Đóng popover / sheet khi bấm ra ngoài hoặc nhấn Escape
+  // Đóng explore-sheet khi bấm ra ngoài hoặc nhấn Escape
   useEffect(() => {
-    if (!desktopPhoneOpen && !mobileSheet) return undefined;
+    if (!exploreOpen) return undefined;
     const onPointerDown = (e) => {
-      if (
-        desktopPhoneOpen &&
-        desktopPhoneRef.current &&
-        !desktopPhoneRef.current.contains(e.target)
-      ) {
-        setDesktopPhoneOpen(false);
-      }
-      if (
-        mobileSheet &&
-        mobileBarRef.current &&
-        !mobileBarRef.current.contains(e.target)
-      ) {
-        setMobileSheet(null);
+      if (mobileBarRef.current && !mobileBarRef.current.contains(e.target)) {
+        setExploreOpen(false);
       }
     };
     const onKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setDesktopPhoneOpen(false);
-        setMobileSheet(null);
-      }
+      if (e.key === "Escape") setExploreOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -138,7 +122,7 @@ export default function FloatingButtons({ onOpenModal }) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [desktopPhoneOpen, mobileSheet]);
+  }, [exploreOpen]);
 
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -146,7 +130,7 @@ export default function FloatingButtons({ onOpenModal }) {
 
   const handleShortcutClick = (e, sectionId) => {
     e.preventDefault();
-    setMobileSheet(null);
+    setExploreOpen(false);
     if (location.pathname !== "/") {
       navigate("/", { state: { scrollTo: sectionId } });
       return;
@@ -169,7 +153,6 @@ export default function FloatingButtons({ onOpenModal }) {
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     requestAnimationFrame(scrollNow);
-    // Nếu các section deferred phía trên vừa bung ra làm đổi chiều cao, căn lại đúng vị trí
     setTimeout(scrollNow, 260);
   };
 
@@ -177,10 +160,10 @@ export default function FloatingButtons({ onOpenModal }) {
     <>
       {/* ══════════════════════════════════════════════
           DESKTOP (>= 1024px): Cụm nút nổi bên phải
-          (ẩn label mặc định, hover mới hiện)
+          (2 nút gọi riêng khác màu để đo GA4/GTM riêng)
       ══════════════════════════════════════════════ */}
       <div className={styles.fb__wrapper} data-cta-location="floating">
-        {/* Click to Top — nền vàng giống nút Call */}
+        {/* Click to Top — nền vàng giống Call 1 */}
         <button
           type="button"
           onClick={handleBackToTop}
@@ -199,52 +182,41 @@ export default function FloatingButtons({ onOpenModal }) {
           <span className={styles.fb__label}>Lên đầu trang</span>
         </button>
 
-        {/* Phone: hover/click hiện 2 số hotline + icon call (không text Hotline 1/2) */}
-        <div
-          ref={desktopPhoneRef}
-          className={`${styles.fb__phoneGroup} ${
-            desktopPhoneOpen ? styles["fb__phoneGroup--open"] : ""
-          }`}
+        {/* Call 1 (vàng champagne) — đo riêng floating_call_1 */}
+        <a
+          href={PHONE_1_HREF}
+          className={`${styles.fb__btn} ${styles["fb__btn--phone"]}`}
+          title={`Gọi ${PHONE_1_DISPLAY}`}
+          aria-label={`Gọi ${PHONE_1_DISPLAY}`}
+          data-cta-location="floating_call_1"
+          data-cta-name="floating_call_1"
+          data-phone={PHONE_1_DISPLAY}
         >
-          <button
-            type="button"
-            onClick={() => setDesktopPhoneOpen((v) => !v)}
-            className={`${styles.fb__btn} ${styles["fb__btn--phone"]}`}
-            title={`Gọi ${PHONE_1_DISPLAY} / ${PHONE_2_DISPLAY}`}
-            aria-label="Mở số điện thoại tư vấn"
-            aria-expanded={desktopPhoneOpen}
-            aria-haspopup="menu"
-          >
-            <span className={`${styles.fb__ring} ${styles["fb__ring--1"]}`} aria-hidden="true" />
-            <span className={`${styles.fb__ring} ${styles["fb__ring--2"]}`} aria-hidden="true" />
-            <span className={styles.fb__icon}>
-              <PhoneIcon className={styles.fb__svg} aria-hidden="true" />
-            </span>
-          </button>
+          <span className={`${styles.fb__ring} ${styles["fb__ring--1"]}`} aria-hidden="true" />
+          <span className={`${styles.fb__ring} ${styles["fb__ring--2"]}`} aria-hidden="true" />
+          <span className={styles.fb__icon}>
+            <PhoneIcon className={styles.fb__svg} aria-hidden="true" />
+          </span>
+          <span className={styles.fb__label}>{PHONE_1_DISPLAY}</span>
+        </a>
 
-          <div className={styles.fb__phoneMenu} role="menu" aria-label="Số điện thoại tư vấn">
-            <a
-              href={PHONE_1_HREF}
-              role="menuitem"
-              className={styles.fb__phoneItem}
-              data-cta-name="floating_call"
-              onClick={() => setDesktopPhoneOpen(false)}
-            >
-              <PhoneIcon className={styles.fb__phoneItemIcon} aria-hidden="true" />
-              <strong>{PHONE_1_DISPLAY}</strong>
-            </a>
-            <a
-              href={PHONE_2_HREF}
-              role="menuitem"
-              className={styles.fb__phoneItem}
-              data-cta-name="floating_call_2"
-              onClick={() => setDesktopPhoneOpen(false)}
-            >
-              <PhoneIcon className={styles.fb__phoneItemIcon} aria-hidden="true" />
-              <strong>{PHONE_2_DISPLAY}</strong>
-            </a>
-          </div>
-        </div>
+        {/* Call 2 (xanh ngọc bích khác màu) — đo riêng floating_call_2 */}
+        <a
+          href={PHONE_2_HREF}
+          className={`${styles.fb__btn} ${styles["fb__btn--phone2"]}`}
+          title={`Gọi ${PHONE_2_DISPLAY}`}
+          aria-label={`Gọi ${PHONE_2_DISPLAY}`}
+          data-cta-location="floating_call_2"
+          data-cta-name="floating_call_2"
+          data-phone={PHONE_2_DISPLAY}
+        >
+          <span className={`${styles.fb__ring} ${styles["fb__ring--1"]}`} aria-hidden="true" />
+          <span className={`${styles.fb__ring} ${styles["fb__ring--2"]}`} aria-hidden="true" />
+          <span className={styles.fb__icon}>
+            <PhoneIcon className={styles.fb__svg} aria-hidden="true" />
+          </span>
+          <span className={styles.fb__label}>{PHONE_2_DISPLAY}</span>
+        </a>
 
         {/* Zalo */}
         <a
@@ -285,8 +257,8 @@ export default function FloatingButtons({ onOpenModal }) {
 
       {/* ══════════════════════════════════════════════
           MOBILE & TABLET (< 1024px):
-          1. Nút Lên đầu trang nổi trên thanh đáy (nền vàng giống Call)
-          2. Thanh lối tắt nhanh 4 cột giống Qtopia (Vị trí / Tiện ích / Mặt bằng / Đăng ký)
+          1. Nút Lên đầu trang (nền vàng)
+          2. Thanh lối tắt nhanh 5 cột: Danh mục | Call 1 | Call 2 (khác màu) | Zalo | Đăng ký
       ══════════════════════════════════════════════ */}
       <button
         type="button"
@@ -315,7 +287,7 @@ export default function FloatingButtons({ onOpenModal }) {
         {/* Sheet danh mục: Vị trí, Tiện ích, Mặt bằng, Đăng ký */}
         <div
           id="explore-sheet"
-          hidden={mobileSheet !== "explore"}
+          hidden={!exploreOpen}
           className={styles.fb__sheet}
         >
           <ul className={styles.fb__sheetGrid}>
@@ -336,69 +308,47 @@ export default function FloatingButtons({ onOpenModal }) {
           </ul>
         </div>
 
-        {/* Sheet 2 số hotline (chỉ icon call + số điện thoại) */}
-        <div
-          id="phone-sheet"
-          hidden={mobileSheet !== "phone"}
-          className={styles.fb__sheet}
-        >
-          <div className={styles.fb__phoneSheetList}>
-            <a
-              href={PHONE_1_HREF}
-              data-cta-name="floating_call"
-              data-cta-location="floating"
-              className={styles.fb__sheetPhoneLink}
-              onClick={() => setMobileSheet(null)}
-            >
-              <PhoneIcon width="20" height="20" aria-hidden="true" />
-              <strong>{PHONE_1_DISPLAY}</strong>
-            </a>
-            <a
-              href={PHONE_2_HREF}
-              data-cta-name="floating_call_2"
-              data-cta-location="floating"
-              className={styles.fb__sheetPhoneLink}
-              onClick={() => setMobileSheet(null)}
-            >
-              <PhoneIcon width="20" height="20" aria-hidden="true" />
-              <strong>{PHONE_2_DISPLAY}</strong>
-            </a>
-          </div>
-        </div>
-
-        {/* Thanh 4 cột cố định dưới đáy */}
+        {/* Thanh 5 cột cố định dưới đáy: Danh mục | Call 1 (vàng) | Call 2 (xanh ngọc) | Zalo | Đăng ký */}
         <ul className={styles.fb__barGrid}>
           <li>
             <button
               type="button"
-              aria-expanded={mobileSheet === "explore"}
+              aria-expanded={exploreOpen}
               aria-controls="explore-sheet"
               aria-label="Mở danh mục: vị trí, tiện ích, mặt bằng, đăng ký"
               className={`${styles.fb__barItem} ${
-                mobileSheet === "explore" ? styles["fb__barItem--active"] : ""
+                exploreOpen ? styles["fb__barItem--active"] : ""
               }`}
-              onClick={() =>
-                setMobileSheet((prev) => (prev === "explore" ? null : "explore"))
-              }
+              onClick={() => setExploreOpen((prev) => !prev)}
             >
               <GridIcon width="22" height="22" aria-hidden="true" />
             </button>
           </li>
           <li>
-            <button
-              type="button"
-              aria-expanded={mobileSheet === "phone"}
-              aria-controls="phone-sheet"
-              aria-label="Gọi hotline tư vấn"
-              className={`${styles.fb__barItem} ${
-                mobileSheet === "phone" ? styles["fb__barItem--active"] : ""
-              }`}
-              onClick={() =>
-                setMobileSheet((prev) => (prev === "phone" ? null : "phone"))
-              }
+            <a
+              href={PHONE_1_HREF}
+              data-cta-location="floating_call_1"
+              data-cta-name="floating_call_1"
+              data-phone={PHONE_1_DISPLAY}
+              aria-label={`Gọi ${PHONE_1_DISPLAY}`}
+              title={`Gọi ${PHONE_1_DISPLAY}`}
+              className={`${styles.fb__barItem} ${styles.fb__barCall1}`}
             >
-              <PhoneIcon width="22" height="22" aria-hidden="true" />
-            </button>
+              <PhoneIcon width="21" height="21" aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <a
+              href={PHONE_2_HREF}
+              data-cta-location="floating_call_2"
+              data-cta-name="floating_call_2"
+              data-phone={PHONE_2_DISPLAY}
+              aria-label={`Gọi ${PHONE_2_DISPLAY}`}
+              title={`Gọi ${PHONE_2_DISPLAY}`}
+              className={`${styles.fb__barItem} ${styles.fb__barCall2}`}
+            >
+              <PhoneIcon width="21" height="21" aria-hidden="true" />
+            </a>
           </li>
           <li>
             <a
@@ -417,7 +367,7 @@ export default function FloatingButtons({ onOpenModal }) {
             <button
               type="button"
               onClick={() => {
-                setMobileSheet(null);
+                setExploreOpen(false);
                 onOpenModal?.();
               }}
               data-cta-name="sticky_price"
