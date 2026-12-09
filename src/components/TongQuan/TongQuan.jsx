@@ -32,13 +32,13 @@ const INFO_ROWS = [
   },
 ];
 
-const TongQuan = React.forwardRef((props, ref) => {
+const TongQuan = React.forwardRef(({ headingTag = "h1" }, ref) => {
   return (
-    <section className="mc" id="tong-quan" ref={ref}>
+    <section className="mc" ref={ref}>
       <div className="mc__body">
         {/* ── Text block ── */}
         <div className="mc__text">
-          <TongQuanBody />
+          <TongQuanBody headingTag={headingTag} />
           {/* <h2 className="mc__heading">
             NƠI CÂN BẰNG GIỮA THIÊN NHIÊN
             <br />

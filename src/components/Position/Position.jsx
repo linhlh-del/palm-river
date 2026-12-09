@@ -25,7 +25,7 @@ const renderCardTitle = (label) => (
   </span>
 );
 
-export default function Position() {
+export default function Position({ showTopicLink = true }) {
   const mapWrapRef = useRef(null);
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function Position() {
         <div className="vitri-image">
           <div className="map-wrap" ref={mapWrapRef}>
             {/* <img src={mapImage} alt="Bản đồ vị trí Masteri" /> */}
-            <MapPrimeLocation />
+            <MapPrimeLocation showTopicLink={showTopicLink} />
           </div>
         </div>
       </div>

@@ -24,6 +24,7 @@
   font-style: italic;
   color: #d2b57c;
   text-align: center;
+  text-wrap: balance;
 }
 
 .form {
@@ -97,7 +98,8 @@
   font-weight: 600;
   color: #fff;
   cursor: pointer;
-  height: 42px;
+  min-height: 44px;
+  height: 44px;
 }
 
 .btn:hover {
@@ -196,8 +198,9 @@
   }
 
   .inputGroup input {
-    font-size: 14px;
-    height: 2rem;
+    font-size: 16px;
+    min-height: 44px;
+    height: 44px;
     background: none;
     color: #fff;
     opacity: 0.5;
@@ -205,8 +208,9 @@
   }
 
   .select {
-    font-size: 14px;
-    height: 2rem;
+    font-size: 16px;
+    min-height: 44px;
+    height: 44px;
     background-color: transparent;
     color: #fff;
     opacity: 0.5;
@@ -221,7 +225,8 @@
   .btn {
     width: 100%;
     padding: 0.625rem 1rem;
-    height: 38px;
+    min-height: 44px;
+    height: 44px;
     font-size: 14px;
   }
 

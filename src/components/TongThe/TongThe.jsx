@@ -27,7 +27,7 @@ export default function TongThe() {
   const masterplanCms = cmsImage('masterplan.image', '');
 
   return (
-    <section className="mb masterplan_site" id="mat-bang-tong-the">
+    <section className="mb masterplan_site">
       {/* ── Header: khối chữ, có nền riêng ở mobile, trong suốt ở desktop ── */}
       <div className="mb__header">
         <div className="container">

@@ -52,6 +52,10 @@ export default defineConfig(({ mode }) => {
       target: ["es2020", "chrome87", "edge88", "firefox78", "safari13.1"],
       cssTarget: ["chrome87", "edge88", "firefox78", "safari13.1"],
     },
+    ssr: {
+      // @panzoom/panzoom là CJS, cần bundle vào SSR để prerender trang chi tiết /tien-ich không lỗi ESM default export
+      noExternal: ["@panzoom/panzoom"],
+    },
     define: {
       "import.meta.env.VITE_CMS_PROJECT": JSON.stringify("palm-river-mkt"),
       "import.meta.env.VITE_CMS_COLLECT_URL": JSON.stringify(

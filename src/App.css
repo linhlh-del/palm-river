@@ -7,3 +7,41 @@
   padding: 0;
 }
 
+:root {
+  --header-h: 80px;
+  --bar-h: 0px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --bar-h: 56px;
+  }
+
+  body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.pr-section-anchor,
+.section-position,
+.mb.masterplan_site {
+  scroll-margin-top: var(--header-h, 80px);
+}
+
+.pr-section-anchor {
+  width: 100%;
+}
+
+/* Các section dùng chiều cao tự nhiên theo nội dung (chỉ Hero và Mặt bằng tổng thể giữ full viewport) */
+.pr-section-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: var(--header-h, 80px);
+  position: relative;
+  background-color: #2d3b22;
+}
+
+.pr-section-screen--hero {
+  justify-content: flex-start;
+}

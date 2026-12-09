@@ -245,15 +245,19 @@ img {
   .overview-table tbody th {
     width: 38%;
     white-space: normal;
-    font-size: 0.7rem;
+    font-size: 12px;
   }
 
   .overview-table tbody td {
-    font-size: 0.7rem;
+    font-size: 12px;
   }
 
   .overview-table th,
   .overview-table td {
     padding: 8px 6px;
   }
+}
+
+.section-title {
+  text-wrap: balance;
 }

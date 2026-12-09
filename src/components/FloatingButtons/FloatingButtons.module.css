@@ -55,23 +55,328 @@
 }
 
 /* ════════════════════════════════════════
-   LABEL – luôn hiển thị cạnh nút (không chỉ hover)
+   LABEL – ẩn mặc định, chỉ hiện khi hover / focus
 ════════════════════════════════════════ */
 .fb__label {
   position: absolute;
   right: calc(100% + 12px);
   top: 50%;
-  transform: translateY(-50%);
+  transform: translate(8px, -50%);
   white-space: nowrap;
 
-  background: rgba(0, 0, 0, 0.75);
-  color: #e0edc9;
-  font-family: "Reddit Sans", Helvetica, sans-serif;
+  background: rgba(11, 31, 24, 0.92);
+  border: 1px solid rgba(210, 181, 124, 0.35);
+  color: #f3ead6;
+  font-family: "BeVietnamPro-Regular", "Reddit Sans", Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s ease;
+}
+
+.fb__btn:hover .fb__label,
+.fb__btn:focus-visible .fb__label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+
+/* ════════════════════════════════════════
+   BACK TO TOP BUTTON (nền vàng giống nút Call)
+════════════════════════════════════════ */
+.fb__btn--top {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #d3a769;
+  color: #142619;
+  box-shadow: 0 4px 20px rgba(211, 167, 105, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.fb__btn--topVisible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.fb__btn--top:hover,
+.fb__btn--top:focus-visible {
+  background: #e5c38b;
+  color: #0e1d13;
+}
+
+/* ════════════════════════════════════════
+   DUAL HOTLINE POPOVER (chỉ icon call + 2 số)
+════════════════════════════════════════ */
+.fb__phoneGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb__phoneGroup .fb__btn--phone {
+  border: none;
+}
+
+.fb__phoneMenu {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translate(10px, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 168px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(16, 33, 22, 0.96);
+  border: 1px solid rgba(210, 181, 124, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s ease;
+}
+
+/* Cầu nối vô hình giữa nút gọi và menu để rê chuột sang không bị tắt */
+.fb__phoneMenu::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -14px;
+  width: 16px;
+}
+
+.fb__phoneGroup:hover .fb__phoneMenu,
+.fb__phoneGroup:focus-within .fb__phoneMenu,
+.fb__phoneGroup--open .fb__phoneMenu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+.fb__phoneItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #f4dfae;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.fb__phoneItem:hover,
+.fb__phoneItem:focus-visible {
+  background: rgba(210, 181, 124, 0.16);
+  border-color: rgba(210, 181, 124, 0.5);
+  color: #fff;
+}
+
+.fb__phoneItemIcon {
+  width: 18px;
+  height: 18px;
+  color: #d3a769;
+  flex-shrink: 0;
+}
+
+.fb__phoneItem strong {
+  font-family: "BeVietnamPro-Regular", sans-serif;
+  font-size: 14px;
+  color: inherit;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ════════════════════════════════════════
+   MOBILE & TABLET BOTTOM STICKY BAR (< 1024px, giống Qtopia)
+════════════════════════════════════════ */
+.fb__mobileTop {
+  display: none;
+}
+
+.fb__bottomNav {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .fb__wrapper {
+    display: none;
+  }
+
+  .fb__mobileTop {
+    display: flex;
+    position: fixed;
+    right: 16px;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 12px);
+    z-index: 9998;
+    width: 46px;
+    height: 46px;
+  }
+
+  .fb__bottomNav {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    background: #172515;
+    border-top: 1px solid rgba(210, 181, 124, 0.28);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color: #fff;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .fb__sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    background: #172515;
+    border-top: 1px solid rgba(210, 181, 124, 0.3);
+    padding: 12px 16px 14px;
+    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .fb__sheet[hidden] {
+    display: none;
+  }
+
+  .fb__sheetGrid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .fb__sheetGrid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .fb__sheetLink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(210, 181, 124, 0.25);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f4dfae;
+    text-decoration: none;
+    font-family: "BeVietnamPro-Regular", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .fb__sheetLink:active,
+  .fb__sheetLink:hover {
+    background: rgba(210, 181, 124, 0.16);
+    border-color: #d2b57c;
+    color: #fff;
+  }
+
+  .fb__phoneSheetList {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .fb__sheetPhoneLink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(210, 181, 124, 0.45);
+    background: rgba(211, 167, 105, 0.14);
+    color: #f4dfae;
+    text-decoration: none;
+    font-family: "BeVietnamPro-Regular", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .fb__barGrid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .fb__barItem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 55px;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f4dfae;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .fb__barItem--active {
+    background: rgba(210, 181, 124, 0.16);
+    color: #fff;
+  }
+
+  .fb__barZalo {
+    font-family: "BeVietnamPro-Regular", sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .fb__barCta {
+    border-right: 0;
+    background: #d3a769;
+    color: #142619;
+  }
 }
 
 /* ════════════════════════════════════════
@@ -397,7 +702,7 @@
     height: 44px;
   }
   .fb__label {
-    font-size: 10px;
+    font-size: 12px;
     padding: 4px 8px;
     right: calc(100% + 8px);
   }

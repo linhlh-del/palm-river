@@ -153,6 +153,8 @@
   background: none;
   border: 1px solid var(--pc-gold);
   border-radius: 50%;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.5rem;
   color: var(--pc-cream);
   cursor: pointer;
@@ -167,7 +169,7 @@
 }
 
 .ndp__share-copied {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--pc-gold);
 }
@@ -187,15 +189,27 @@
 .ndp__cate {
   display: inline-block;
   background: var(--pc-gold);
-  padding: 4px 8px;
   border-radius: 2px;
 }
 
 .ndp__cate a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 10px;
   text-transform: uppercase;
   color: var(--pc-bg-deep);
-  font-size: 10px;
-  font-weight: 400;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (pointer: coarse) {
+  .ndp__cate a {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+  }
 }
 
 .ndp__title {
@@ -205,6 +219,7 @@
   line-height: 1.2;
   color: var(--pc-gold-light);
   margin: 16px 0;
+  text-wrap: balance;
 }
 
 .ndp__date {
@@ -231,6 +246,7 @@
   font-size: clamp(22px, 2.6vw, 28px);
   color: var(--pc-gold-light);
   margin: 44px 0 18px;
+  text-wrap: balance;
 }
 
 .ndp__source {
@@ -245,6 +261,13 @@
   color: var(--pc-gold-light);
   text-decoration: underline;
   transition: color 0.2s ease;
+}
+
+@media (pointer: coarse) {
+  .ndp__source a {
+    display: inline-block;
+    padding: 10px 0;
+  }
 }
 
 .ndp__source a:hover {
@@ -383,6 +406,7 @@
   line-height: 1.4;
   color: var(--pc-ink);
   margin-bottom: 12px;
+  text-wrap: balance;
 }
 
 .ndp__highlight:hover .ndp__highlight-title {
@@ -392,7 +416,7 @@
 .ndp__highlight-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pc-ink-muted);
@@ -447,8 +471,8 @@
 }
 
 .ndp__arrow-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--pc-gold);
   background: transparent;
@@ -474,6 +498,7 @@
 .ndp__related-more {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-size: 13px;
   letter-spacing: 0.06em;
@@ -545,6 +570,7 @@
   line-height: 1.4;
   color: var(--pc-ink);
   margin: 0 0 10px;
+  text-wrap: balance;
 }
 
 .ndp__news-card:hover .ndp__news-card-title {
@@ -561,7 +587,7 @@
 .ndp__news-card-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pc-ink-muted);

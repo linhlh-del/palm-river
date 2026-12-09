@@ -1,0 +1,26 @@
+.pr-reveal {
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.pr-reveal--hidden {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+
+.pr-reveal--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-reveal,
+  .pr-reveal--hidden,
+  .pr-reveal--visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

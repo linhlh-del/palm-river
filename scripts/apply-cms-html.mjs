@@ -3,6 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadCmsEnv } from './load-cms-env.mjs';
 import { buildCmsSchema } from '../src/cms/schema.js';
+import { TOPIC_LIST } from '../src/data/topics.js';
 import { cleanHead, headHtml } from './cms-head.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -170,6 +171,12 @@ function buildSitemapXml(articles) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${siteUrl}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+    ...TOPIC_LIST.map((t) => ({
+      loc: `${siteUrl}${t.path}`,
+      lastmod: today,
+      changefreq: 'monthly',
+      priority: '0.9',
+    })),
     { loc: `${siteUrl}/tin-tuc`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
   ];
   if (Array.isArray(articles)) {
@@ -203,6 +210,7 @@ async function main() {
   const articles = await fetchArticlesForPrerender();
   const newsPageCss = findAsset(/^NewsPage-[\w-]+\.css$/);
   const newsDetailCss = findAsset(/^NewsDetailPage-[\w-]+\.css$/);
+  const topicPageCss = findAsset(/^TopicPage-[\w-]+\.css$/);
 
   // 1. Trang chủ /
   let homeHtml = renderBaseHead('/');
@@ -211,6 +219,45 @@ async function main() {
     homeHtml = injectAppHtml(homeHtml, '/', appHtml);
   }
   writeFileSync(join(dist, 'index.html'), homeHtml);
+
+  // 1b. 6 trang chi tiết theo section (/tong-quan, /vi-tri, /mat-bang-tong-the, /mat-bang-tang, /tien-ich, /hinh-anh)
+  for (const topic of TOPIC_LIST) {
+    const url = `${siteUrl}${topic.path}`;
+    let html = addExtraCss(applyHead(original), topicPageCss);
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(topic.title)}</title>`);
+    html = meta(html, 'name', 'description', topic.description);
+    html = meta(html, 'property', 'og:title', topic.title);
+    html = meta(html, 'property', 'og:description', topic.description);
+    html = meta(html, 'name', 'twitter:title', topic.title);
+    html = meta(html, 'name', 'twitter:description', topic.description);
+    html = html.replace(/<link\s+rel="canonical"\s+href="[^"]+"\s*\/>/i, `<link rel="canonical" href="${esc(url)}" />`);
+    html = meta(html, 'property', 'og:url', url);
+    html = meta(html, 'name', 'twitter:url', url);
+    html = replaceSiteSchema(html, [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        name: topic.title,
+        description: topic.description,
+        url,
+        inLanguage: 'vi',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: topic.breadcrumb, item: url },
+        ],
+      },
+    ]);
+    if (renderPage) {
+      const appHtml = await renderPage(topic.path, { articles });
+      html = injectAppHtml(html, topic.path, appHtml);
+    }
+    const dir = join(dist, topic.path.replace(/^\//, ''));
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'index.html'), html);
+  }
 
   // 2. Trang danh sách tin tức /tin-tuc
   let newsHtml = addExtraCss(renderBaseHead('/tin-tuc'), newsPageCss);

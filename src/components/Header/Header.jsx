@@ -8,7 +8,7 @@ import "./Header.css";
 
 const NAV_ITEMS = [
   { label: "TỔNG QUAN", href: "#tong-quan" },
-  { label: "VỊ TRÍ", href: "#map" },
+  { label: "VỊ TRÍ", href: "#vi-tri" },
   { label: "MẶT BẰNG", href: "#mat-bang-tong-the" },
   { label: "TIỆN ÍCH", href: "#tien-ich" },
   { label: "TIN TỨC", href: "#tin-tuc" },
@@ -81,28 +81,46 @@ export default function Header({ onOpenModal, variant = "full" }) {
     }
 
     activateAllDeferredSections();
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    const placeholder = document.querySelector(`[data-deferred-target="${sectionId}"]`);
-    if (placeholder) {
-      placeholder.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    const resolveTarget = () => {
+      if (sectionId === "vi-tri") {
+        return document.querySelector(".section-position") || document.getElementById("vi-tri");
+      }
+      if (sectionId === "mat-bang-tong-the") {
+        return (
+          document.querySelector(".mb.masterplan_site") ||
+          document.getElementById("mat-bang-tong-the")
+        );
+      }
+      return document.getElementById(sectionId) || document.querySelector(href);
+    };
+
+    const scrollTarget = () => {
+      const el = resolveTarget();
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return Boolean(el);
+    };
+
+    requestAnimationFrame(() => {
+      if (!scrollTarget()) {
+        const placeholder = document.querySelector(`[data-deferred-target="${sectionId}"]`);
+        if (placeholder) placeholder.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    // Căn lại vị trí sau khi các section deferred phía trên vừa bung ra
     let attempts = 0;
     const alignWhenReady = () => {
-      const mounted = document.querySelector(href);
-      if (mounted) {
-        mounted.scrollIntoView({ behavior: "smooth", block: "start" });
+      const el = resolveTarget();
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      if (attempts < 25) {
+      if (attempts < 20) {
         attempts += 1;
-        setTimeout(alignWhenReady, 60);
+        setTimeout(alignWhenReady, 80);
       }
     };
-    setTimeout(alignWhenReady, 60);
+    setTimeout(alignWhenReady, 260);
   };
 
   const handleCTA = () => {

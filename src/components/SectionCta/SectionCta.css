@@ -1,0 +1,61 @@
+/* Nút pill nhỏ gọn nằm bên trong góc dưới phải của section */
+.pr-scta-pill {
+  position: absolute;
+  right: 92px;
+  bottom: 20px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: "BeVietnamPro-Regular", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: #f4dfae;
+  background: rgba(20, 38, 25, 0.84);
+  border: 1px solid rgba(210, 181, 124, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.pr-scta-pill:hover,
+.pr-scta-pill:focus-visible {
+  background: #d2b57c;
+  border-color: #f4dfae;
+  color: #142619;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 1023px) {
+  .pr-scta-pill {
+    right: 16px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pr-scta-pill {
+    right: 12px;
+    bottom: 12px;
+    padding: 5px 12px;
+    min-height: 34px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-scta-pill {
+    transition: none;
+  }
+}

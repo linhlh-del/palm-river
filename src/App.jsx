@@ -8,13 +8,15 @@ import Position from "./components/Position/Position.jsx";
 import { MOBILE_CROP } from "./components/MatBang/data.js";
 import GetInfor from "./components/Getinfor/GetInfor.jsx";
 import Footer from "./components/Footer/Footer.jsx";
-// import PositionMap from "./components/PositionMap/PositionMap.jsx";
 import FloatingButtons from "./components/FloatingButtons/FloatingButtons.jsx";
 import ScrollDownButton from "./components/ScrollDown/Scrolldownbutton.jsx";
 import DeferredSection from "./components/DeferredSection.jsx";
+import SectionCta from "./components/SectionCta/SectionCta.jsx";
+import ScrollReveal from "./components/Motion/ScrollReveal.jsx";
 import { activateAllDeferredSections } from "./utils/deferredSections.js";
-// Tách JS (PageSpeed 03/12/2026): section dưới màn hình đầu, popup và các trang phụ tải thành chunk
-// riêng → JS cần chạy trước lần vẽ đầu nhỏ hơn, không tải sớm Panzoom / SVG / font phụ.
+import { initViewportSections } from "./utils/fitSections.js";
+import { TOPICS, TOPIC_PATHS } from "./data/topics.js";
+// Tách JS: section dưới màn hình đầu, popup và các trang phụ tải thành chunk riêng
 const PopUp = lazy(() => import("./components/PopUp/PopUp.jsx"));
 const TongThe = lazy(() => import("./components/TongThe/TongThe.jsx"));
 const MatbangTang = lazy(() => import("./components/MatBang/MatBangTang.jsx"));
@@ -23,53 +25,108 @@ const HinhAnh = lazy(() => import("./components/HinhAnh/HinhAnh.jsx"));
 const News = lazy(() => import("./components/News/News.jsx"));
 const NewsPage = lazy(() => import("./components/News/NewsPage/NewsPage.jsx"));
 const NewsDetailPage = lazy(() => import("./components/News/NewsDetailPage/NewsDetailPage.jsx"));
+const TopicPage = lazy(() => import("./pages/TopicPage/TopicPage.jsx"));
 const ThankYou = lazy(() => import("./components/ThankYou/ThankYou.jsx"));
 import useRouteTracking from "./utils/useRouteTracking.js";
 import { trackPopupOpen } from "./utils/gtm.js";
 const NotFound = lazy(() => import("./components/NotFound/NotFound.jsx"));
 import { orderSections, cmsSeo } from "./cms/content.js";
-import { buildCmsSchema } from './cms/schema.js';
-import { cmsPageView } from './cms/tracker';
+import { buildCmsSchema } from "./cms/schema.js";
+import { cmsPageView } from "./cms/tracker";
 
 function CmsRouteTracking() {
   const { pathname } = useLocation();
-  useEffect(() => { cmsPageView(pathname); }, [pathname]);
+  useEffect(() => {
+    cmsPageView(pathname);
+  }, [pathname]);
   return null;
 }
 
-const seoDefaults = buildCmsSchema('').seo;
+const seoDefaults = buildCmsSchema("").seo;
 function CmsRouteSeo() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const path = pathname === '/tin-tuc' ? pathname : '/';
+    const cleanPath = pathname.replace(/\/+$/, "") || "/";
+    // Các trang chi tiết section tự cập nhật title/description theo TOPICS
+    if (TOPICS[cleanPath]) return;
+    const path = cleanPath === "/tin-tuc" ? cleanPath : "/";
     const fallback = seoDefaults.find((item) => item.path === path)?.default || {};
     const override = cmsSeo(path);
     const value = { ...fallback, ...(override.vi || override) };
     if (value.title) document.title = value.title;
     const description = document.querySelector('meta[name="description"]');
-    if (description && value.description) description.setAttribute('content', value.description);
+    if (description && value.description) {
+      description.setAttribute("content", value.description);
+    }
   }, [pathname]);
   return null;
 }
 
 function HomePage({ onOpenModal }) {
   const location = useLocation();
+
+  useEffect(() => initViewportSections(), []);
+
   const sections = [
-    { id: 'hero', locked: true, node: <Hero /> },
-    { id: 'tong-quan', node: <TongQuan /> },
-    { id: 'vi-tri', node: <Position /> },
-    { id: 'mat-bang-tong-the', deferred: true, minHeight: 560, node: <TongThe /> },
-    { id: 'mat-bang-tang', deferred: true, minHeight: 480, node: <MatbangTang mobileCrop={MOBILE_CROP} /> },
-    { id: 'tien-ich', deferred: true, minHeight: 560, node: <TienIch /> },
-    { id: 'hinh-anh', deferred: true, minHeight: 520, node: <HinhAnh /> },
-    { id: 'tin-tuc', deferred: true, minHeight: 480, node: <News /> },
-    { id: 'lien-he', locked: true, node: <GetInfor /> },
+    {
+      id: "hero",
+      locked: true,
+      isHero: true,
+      node: <Hero />,
+    },
+    {
+      id: "tong-quan",
+      node: <TongQuan />,
+    },
+    {
+      id: "vi-tri",
+      node: <Position />,
+    },
+    {
+      id: "mat-bang-tong-the",
+      deferred: true,
+      minHeight: 560,
+      topicTo: "/mat-bang-tong-the",
+      topicLabel: "Xem chi tiết",
+      node: <TongThe />,
+    },
+    {
+      id: "mat-bang-tang",
+      deferred: true,
+      minHeight: 480,
+      topicTo: "/mat-bang-tang",
+      topicLabel: "Xem chi tiết",
+      node: <MatbangTang mobileCrop={MOBILE_CROP} />,
+    },
+    {
+      id: "tien-ich",
+      deferred: true,
+      minHeight: 560,
+      topicTo: "/tien-ich",
+      topicLabel: "Xem chi tiết",
+      node: <TienIch />,
+    },
+    {
+      id: "hinh-anh",
+      deferred: true,
+      minHeight: 520,
+      topicTo: "/hinh-anh",
+      topicLabel: "Xem chi tiết",
+      node: <HinhAnh />,
+    },
+    {
+      id: "tin-tuc",
+      deferred: true,
+      minHeight: 480,
+      topicTo: "/tin-tuc",
+      topicLabel: "Xem tất cả",
+      node: <News />,
+    },
+    { id: "lien-he", locked: true, node: <GetInfor /> },
   ];
 
   // Cuộn tới section được yêu cầu từ trang khác (vd: Header ở NewsDetailPage
   // gửi qua navigate("/", { state: { scrollTo: "tin-tuc" } })).
-  // Dùng location.state thay vì query string để URL luôn sạch, không hiện
-  // ra dạng /?section=... trên thanh địa chỉ dù chỉ trong tích tắc.
   useEffect(() => {
     const section = location.state?.scrollTo;
     if (!section) return undefined;
@@ -102,24 +159,52 @@ function HomePage({ onOpenModal }) {
     <>
       <FloatingButtons onOpenModal={onOpenModal} />
       <Headers onOpenModal={onOpenModal} />
-      {/* Suspense / DeferredSection riêng từng section: màn hình đầu vẽ ngay, section sâu chỉ tải khi cuộn gần */}
-      {/* <main>: landmark chính cho trình đọc màn hình (Accessibility "landmark-one-main") */}
       <main>
-        {orderSections(sections).map((section) =>
-          section.deferred ? (
-            <DeferredSection key={section.id} id={section.id} minHeight={section.minHeight}>
+        {orderSections(sections).map((section) => {
+          if (section.isHero) {
+            return (
+              <div
+                key={section.id}
+                className="pr-section-screen pr-section-screen--hero"
+              >
+                {section.node}
+              </div>
+            );
+          }
+
+          const content = (
+            <ScrollReveal className="pr-section-screen">
               {section.node}
-            </DeferredSection>
-          ) : (
-            <Suspense key={section.id} fallback={null}>{section.node}</Suspense>
-          ),
-        )}
+              {section.topicTo && (
+                <SectionCta
+                  to={section.topicTo}
+                  topicLabel={section.topicLabel}
+                  ctaLocation={section.id}
+                />
+              )}
+            </ScrollReveal>
+          );
+
+          return (
+            <div
+              key={section.id}
+              id={section.id}
+              className="pr-section-anchor"
+            >
+              {section.deferred ? (
+                <DeferredSection
+                  id={section.id}
+                  minHeight={section.minHeight}
+                >
+                  {content}
+                </DeferredSection>
+              ) : (
+                <Suspense fallback={null}>{content}</Suspense>
+              )}
+            </div>
+          );
+        })}
       </main>
-      {/* <MatbangTang /> */}
-      {/* <CanHo onOpenModal={onOpenModal} /> */}
-      {/* <GetInfor /> */}
-      {/* <Chinhsachuudai /> */}
-      {/* <CSBH /> */}
       <Footer onOpenModal={onOpenModal} />
       <ScrollDownButton />
     </>
@@ -143,17 +228,24 @@ function App() {
       <CmsRouteTracking />
       <CmsRouteSeo />
       <Suspense fallback={null}>
-      <Routes>
-        <Route path="/" element={<HomePage onOpenModal={openModal} />} />
-        <Route path="/tin-tuc" element={<NewsPage />} />
-        <Route
-          path="/tin-tuc/:articleId"
-          element={<NewsDetailPage onOpenModal={openModal} />}
-        />
-        <Route path="/thank-you" element={<ThankYou />} />
-        {/* Soft 404 (S3): URL lạ không render trang chủ nữa, trang 404 có noindex */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={<HomePage onOpenModal={openModal} />} />
+          <Route path="/tin-tuc" element={<NewsPage />} />
+          <Route
+            path="/tin-tuc/:articleId"
+            element={<NewsDetailPage onOpenModal={openModal} />}
+          />
+          {TOPIC_PATHS.map((topicPath) => (
+            <Route
+              key={topicPath}
+              path={topicPath}
+              element={<TopicPage onOpenModal={openModal} />}
+            />
+          ))}
+          <Route path="/thank-you" element={<ThankYou />} />
+          {/* Soft 404 (S3): URL lạ không render trang chủ nữa, trang 404 có noindex */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </Suspense>
       {showModal && (
         <Suspense fallback={null}>
