@@ -157,7 +157,7 @@ Website `canho-palmriver.vn` đang chạy **2 luồng đo lường song song** (
 
 ### 3.9. `generate_lead` *(Key Event chính + Google Ads Conversion)*
 - **Khi nào bắn:** **CHỈ bắn sau khi** `submitLead()` gửi dữ liệu tới Cloudflare Worker webhook và nhận về HTTP `2xx` thành công (`src/services/leadService.js`).
-- GTM map các tham số sự kiện `lead_id`, `ga_client_id`, `ga_session_id` và `visitor_id` khi khác `ga_client_id`. Các sự kiện khác tiếp tục gửi thông tin tương tác riêng.
+- GTM (v6) gửi cho `generate_lead`: `lead_id`, `lead_ga_client_id`, `lead_ga_session_id`, `visitor_id` (khi khác `ga_client_id`), `form_type`, `lead_source`, `apartment_type`, `transaction_id`. dataLayer vẫn dùng key `ga_client_id`/`ga_session_id`; GA4 không cho đăng ký dimension tên bắt đầu bằng `ga_` nên GTM đổi tên khi gửi. Custom dimension (event): Lead ID, Visitor ID, GA Client ID (`lead_ga_client_id`), GA Session ID (`lead_ga_session_id`). `generate_lead` là Key event. Các sự kiện khác tiếp tục gửi thông tin tương tác riêng.
 - Google Ads dùng `transaction_id = lead_id` cho Order ID và `user_data` cho Enhanced Conversions. Tag GA4 duy trì user property `has_lead`.
 - Trang cảm ơn và phản hồi Worker đánh dấu trùng số điện thoại không phát thêm chuyển đổi.
 
