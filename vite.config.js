@@ -46,6 +46,12 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: "/",
+    build: {
+      // Hỗ trợ đầy đủ iPhone 7/7 Plus (iOS 15.8 / Safari 15.6) và các dòng iPhone cũ hơn (iOS 13.1+):
+      // tránh Vite 8 / LightningCSS nén @media (max-width) thành @media (width<=...) (chỉ có từ Safari 16.4+)
+      target: ["es2020", "chrome87", "edge88", "firefox78", "safari13.1"],
+      cssTarget: ["chrome87", "edge88", "firefox78", "safari13.1"],
+    },
     define: {
       "import.meta.env.VITE_CMS_PROJECT": JSON.stringify("palm-river-mkt"),
       "import.meta.env.VITE_CMS_COLLECT_URL": JSON.stringify(

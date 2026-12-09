@@ -277,6 +277,9 @@
   border-color: var(--zone-color);
   background: rgba(11, 42, 61, 0.85);
   box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.28),
+    0 0 16px var(--zone-color);
+  box-shadow:
     0 0 0 3px color-mix(in srgb, var(--zone-color) 30%, transparent),
     0 0 16px var(--zone-color);
   transform: translate(-50%, -50%) scale(1.06);
@@ -295,6 +298,9 @@
    trên mobile) — vẫn hiện đầy đủ, chỉ viền nhẹ chấm màu để gợi ý "còn tiếp
    tục theo hướng này", leader-line lo phần chỉ đúng vị trí căn hộ. */
 .mbt__legend-chip.is-pinned .mbt__legend-dot {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.3),
+    0 0 6px var(--zone-color);
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--zone-color) 35%, transparent),
     0 0 6px var(--zone-color);
@@ -373,6 +379,9 @@
     background: transparent !important;
     border-color: var(--zone-color) !important;
     backdrop-filter: none;
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.28),
+      0 0 16px var(--zone-color) !important;
     box-shadow:
       0 0 0 3px color-mix(in srgb, var(--zone-color) 30%, transparent),
       0 0 16px var(--zone-color) !important;
