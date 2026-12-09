@@ -34,7 +34,8 @@ export default function GetInfor({
     name: "",
     phone: "",
   });
-  const [validUntil, setValidUntil] = useState(0);
+  const [checkboxToken, setCheckboxToken] = useState("");
+  const [widgetVersion, setWidgetVersion] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const cx = (base) => (embedded ? `${base} ${styles.embedded}` : base);
@@ -52,7 +53,7 @@ export default function GetInfor({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loading || Date.now() >= validUntil) return;
+    if (loading || !checkboxToken) return;
     const newErrors = { name: "", phone: "" };
 
     if (!form.name.trim()) {
@@ -77,10 +78,11 @@ export default function GetInfor({
       phone: form.phone,
       apartmentTypes: form.apartmentType,
       formType,
-    });
+    }, checkboxToken);
+    setCheckboxToken("");
+    setWidgetVersion(version => version + 1);
 
     if (success) {
-      setValidUntil(0);
       toast.success("Gửi thông tin thành công!");
       setForm({ name: "", apartmentType: "", phone: "" });
       setErrors({ name: "", phone: "" });
@@ -176,8 +178,12 @@ export default function GetInfor({
               </select>
             </div>
 
-            <LeadVerification validUntil={validUntil} onVerified={setValidUntil} />
-            <button type="submit" className={`${styles.btn} pr-cta-shine`} disabled={loading || !validUntil}>
+            <LeadVerification key={widgetVersion} onVerified={setCheckboxToken} />
+            <button
+              type="submit"
+              className={`${styles.btn} pr-cta-shine`}
+              disabled={loading || !checkboxToken}
+            >
               {loading ? "ĐANG GỬI..." : "NHẬN THÔNG TIN"}
             </button>
           </form>

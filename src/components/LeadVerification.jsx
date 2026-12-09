@@ -1,47 +1,53 @@
 import { useEffect, useRef, useState } from "react";
-import { verifyLeadForm } from "../services/leadService";
+import { loadRecaptcha } from "../utils/recaptcha";
 
-export default function LeadVerification({ validUntil, onVerified }) {
-  const [status, setStatus] = useState("");
-  const [checking, setChecking] = useState(false);
-  const active = useRef(null);
+const checkboxKey = import.meta.env.VITE_RECAPTCHA_V2_SITE_KEY;
 
-  useEffect(() => () => active.current?.abort(), []);
+export default function LeadVerification({ onVerified }) {
+  const host = useRef(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!validUntil) return;
-    const timeout = setTimeout(() => {
-      onVerified(0);
-      setStatus("Xác minh đã hết hạn. Vui lòng xác minh lại.");
-    }, Math.max(0, validUntil - Date.now()));
-    return () => clearTimeout(timeout);
-  }, [validUntil, onVerified]);
-
-  async function verify() {
-    if (active.current) return;
-    const controller = new AbortController();
-    active.current = controller;
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    setChecking(true);
-    setStatus("Đang xác minh…");
-    try {
-      if (!(await verifyLeadForm(controller.signal))) throw new Error();
-      onVerified(Date.now() + 120000);
-      setStatus("Đã xác minh. Bạn có thể gửi thông tin.");
-    } catch {
-      setStatus("Chưa xác minh được. Vui lòng bấm Xác minh để thử lại.");
-    } finally {
-      clearTimeout(timeout);
-      active.current = null;
-      setChecking(false);
-    }
-  }
+    if (!checkboxKey) return;
+    let active = true;
+    const container = host.current;
+    const mount = document.createElement("div");
+    container.appendChild(mount);
+    let widget;
+    let api;
+    const failed = () => {
+      if (!active) return;
+      onVerified("");
+      setError("Không tải được reCAPTCHA. Vui lòng thử lại.");
+    };
+    loadRecaptcha().then(loaded => {
+      if (!active) return;
+      api = loaded;
+      widget = api.render(mount, {
+        sitekey: checkboxKey,
+        size: container.clientWidth < 304 ? "compact" : "normal",
+        callback: token => { if (active) onVerified(token); },
+        "expired-callback": () => { if (active) onVerified(""); },
+        "error-callback": failed,
+      });
+    }).catch(failed);
+    return () => {
+      active = false;
+      if (widget !== undefined) api.reset(widget);
+      mount.remove();
+    };
+  }, [attempt, onVerified]);
 
   return (
     <div className="lead-verification">
-      <button type="button" disabled={checking || Boolean(validUntil)} onClick={verify}>
-        {validUntil ? "Đã xác minh" : "Xác minh"}
-      </button>
-      <small role="status">{status || "Vui lòng xác minh reCAPTCHA trước khi gửi."}</small>
+      <div ref={host} />
+      {(!checkboxKey || error) && (
+        <small role="status">{error || "reCAPTCHA chưa sẵn sàng."}</small>
+      )}
+      {error && <button type="button" onClick={() => {
+        setError("");
+        setAttempt(value => value + 1);
+      }}>Thử lại</button>}
     </div>
   );
 }

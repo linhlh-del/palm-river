@@ -1,13 +1,13 @@
 const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 let apiReady;
 
-function loadApi() {
+export function loadRecaptcha() {
   if (window.grecaptcha?.execute) return Promise.resolve(window.grecaptcha);
   if (!apiReady) {
     apiReady = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.async = true;
-      script.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(siteKey);
+      script.src = "https://www.google.com/recaptcha/api.js?hl=en&render=" + encodeURIComponent(siteKey || "explicit");
       script.onload = () => window.grecaptcha.ready(() => resolve(window.grecaptcha));
       script.onerror = () => {
         apiReady = undefined;
@@ -25,7 +25,7 @@ export async function getRecaptchaToken() {
   let timer;
   try {
     return await Promise.race([
-      loadApi().then(api => api.execute(siteKey, { action: "generate_lead" })),
+      loadRecaptcha().then(api => api.execute(siteKey, { action: "generate_lead" })),
       new Promise(resolve => { timer = setTimeout(() => resolve(null), 3500); }),
     ]);
   } catch {

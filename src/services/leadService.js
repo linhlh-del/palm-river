@@ -14,20 +14,6 @@ const LEAD_WEBHOOK_URL =
 
 let pendingLead;
 
-export async function verifyLeadForm(signal) {
-  if (!LEAD_WEBHOOK_URL) return false;
-  const token = await getRecaptchaToken();
-  if (!token) return false;
-  const endpoint = new URL("/recaptcha/verify", new URL(LEAD_WEBHOOK_URL, window.location.href));
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ recaptcha_token: token }),
-    signal,
-  });
-  return response.ok && (await response.json()).recaptcha_verified === true;
-}
-
 async function sendToWorker(workerPayload) {
   if (!LEAD_WEBHOOK_URL) {
     return { skipped: true, ok: false };
@@ -81,7 +67,8 @@ async function sendToWorker(workerPayload) {
  * @param {string} [leadData.formType] - "popup" | "getinfor" | "csbh"... để phân biệt form nào đổ lead về
  * @returns {Promise<{ success: boolean, error?: string }>}
  */
-export async function submitLead(leadData) {
+export async function submitLead(leadData, checkboxToken) {
+  if (!checkboxToken) return { success: false, error: "Vui lòng hoàn tất reCAPTCHA." };
   if (!LEAD_WEBHOOK_URL) {
     if (import.meta.env.DEV) {
       console.error("VITE_LEAD_WEBHOOK_URL chưa được cấu hình trong .env");
@@ -151,7 +138,7 @@ export async function submitLead(leadData) {
     ga_client_id: identity.ga_client_id || null,
   };
 
-  const workerResult = await sendToWorker({ ...workerPayload, recaptcha_token: token });
+  const workerResult = await sendToWorker({ ...workerPayload, recaptcha_token: token, recaptcha_checkbox_token: checkboxToken });
   if (!workerResult.ok) {
     return { success: false, error: workerResult.errorMessage };
   }

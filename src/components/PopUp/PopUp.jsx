@@ -110,7 +110,8 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     message: initialMessage,
   });
   const [selectedTypes, setSelectedTypes] = useState([]);
-  const [validUntil, setValidUntil] = useState(0);
+  const [checkboxToken, setCheckboxToken] = useState("");
+  const [widgetVersion, setWidgetVersion] = useState(0);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ message: "", type: "success" });
   const [syncedOpenState, setSyncedOpenState] = useState({
@@ -125,7 +126,7 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
     syncedOpenState.initialMessage !== initialMessage
   ) {
     setSyncedOpenState({ isOpen, initialMessage });
-    setValidUntil(0);
+    setCheckboxToken("");
     if (isOpen) {
       setForm((prev) => ({ ...prev, message: initialMessage }));
     }
@@ -143,18 +144,19 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loading || Date.now() >= validUntil) return;
+    if (loading || !checkboxToken) return;
     setLoading(true);
 
     const { success, error } = await submitLead({
       ...form,
       apartmentTypes: selectedTypes.join(", "),
       formType: "popup",
-    });
+    }, checkboxToken);
+    setCheckboxToken("");
+    setWidgetVersion(version => version + 1);
 
     setLoading(false);
     if (success) {
-      setValidUntil(0);
       setForm({ name: "", phone: "", email: "", message: "" });
       setSelectedTypes([]);
       onClose();
@@ -249,8 +251,8 @@ export default function PopUp({ isOpen, onClose, initialMessage = "" }) {
                 ))}
               </div>
 
-              <LeadVerification validUntil={validUntil} onVerified={setValidUntil} />
-              <button type="submit" className="pr-cta-shine" disabled={loading || !validUntil}>
+              <LeadVerification key={widgetVersion} onVerified={setCheckboxToken} />
+              <button type="submit" className="pr-cta-shine" disabled={loading || !checkboxToken}>
                 {loading ? "ĐANG GỬI..." : "Đăng ký nhận thông tin"}
               </button>
 
